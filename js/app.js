@@ -2,6 +2,7 @@ import * as db from './store.js';
 import * as src from './source.js';
 import { parsePaste } from './parse.js';
 import { Paginator, buildFlow, CAT, catOf, classOf } from './paginate.js';
+import * as headlines from './headlines.js';
 import * as scenes from './scenes.js';
 import * as lucky from './lucky.js';
 
@@ -285,8 +286,8 @@ function loadNews(force) {
     try {
       const have = new Set(v.cards.map((c) => c.id)), fine = (c) => !read[c.id] && !have.has(c.id);
       const [heads, latest] = await Promise.allSettled([src.fetchHeadlines(), src.fetchLatest()]);
-      const failed = heads.status === 'rejected';
-      const list = src.mixNews((heads.value || []).filter(fine), src.allCards().filter((c) => c.category === 'news' && fine(c)));
+      const { state = 'old', cards = [] } = heads.value || {}, failed = state === 'old';
+      const list = src.mixNews(cards.filter(fine), src.allCards().filter((c) => c.category === 'news' && fine(c)));
       // fetchLatest で届いた労務やAIのカードも、フィードから漏れないように足しておく
       insertAt(src.order(latest.value?.fresh || []), afterCurrent());
       if (!failed) newsAt = Date.now();
@@ -297,7 +298,7 @@ function loadNews(force) {
         drawTail();
         if (first) { v.startAt = 0; go(0); }
         const n = list.filter((c) => c.category === 'flash').length;
-        notify(failed ? '📡 最新の見出しを取れなかったよ。手元のニュースを出すね' : n ? `📰 新しいニュースが${n}本あるよ！${first ? '' : '次から続くよ⬇️'}` : '📰 新しいニュースは、まだ届いていないよ');
+        notify(state === 'unset' ? '📰 見出しは、📥の中でつなぐと届くよ。今は解説カードを出すね' : failed ? '📡 最新の見出しを取れなかったよ。手元のニュースを出すね' : n ? `📰 新しいニュースが${n}本あるよ！${first ? '' : '次から続くよ⬇️'}` : '📰 新しいニュースは、まだ届いていないよ');
         if (!v.pages.length) autoLoad(true);
       }
     } catch { v.tail = 'fail'; if (view === 'news') { drawTail(); notify('⚠️ ニュースを読み込めなかったよ'); } }
@@ -391,6 +392,25 @@ function setupSheet() {
       notify(`📥 ${list.length}枚のカードにしたよ！`);
     } catch (e) { $('paste-error').textContent = e.message; }
   };
+  const drawLink = async () => {
+    const on = !!(await headlines.linked());
+    $('link-note').textContent = on ? '✅ つながっているよ。ニュースタブを開くと、最新の見出しが届くよ。' : '自分専用のGASのURLと合言葉を、まとめて貼り付けてね。このスマホの中だけにしまうよ。';
+    $('link').hidden = $('btn-link').hidden = on; $('btn-unlink').hidden = !on;
+  };
+  $('btn-link').onclick = async () => {
+    const b = $('btn-link');
+    b.disabled = true; b.textContent = 'つないでいるよ…'; $('link-error').textContent = '';
+    try {
+      const n = await headlines.connect($('link').value);
+      $('link').value = ''; await drawLink(); sheet.close();
+      newsAt = 0;
+      if (view !== 'news') switchView('news'); else loadNews(true);
+      notify(`🎉 つながったよ！見出しが${n}本届いたよ`);
+    } catch (e) { $('link-error').textContent = e.message; }
+    b.disabled = false; b.textContent = 'つなぐ';
+  };
+  $('btn-unlink').onclick = async () => { await headlines.disconnect(); await drawLink(); };
+  drawLink();
   $('btn-export').onclick = async () => {
     const data = { app: 'arumanabi', version: 1, exportedAt: new Date().toISOString(), saved: [...saved.values()], read, stats, friends: lucky.met() };
     const name = `arumanabi-${src.today()}.json`;
@@ -478,7 +498,7 @@ function setupInput() {
 // ---- アプリの更新 -----------------------------------------------------
 // ホーム画面のアプリは、閉じたつもりでも裏で生きていて、古い画面のまま戻ってくる。
 // 戻ってきたときに中身が新しくなっていたら、自動で読み込み直す（読んでいた場所は残る）。
-const CODE = ['./', 'css/app.css', 'js/app.js', 'js/scenes.js', 'js/lucky.js', 'js/paginate.js', 'js/source.js'];
+const CODE = ['./', 'css/app.css', 'js/app.js', 'js/scenes.js', 'js/lucky.js', 'js/paginate.js', 'js/source.js', 'js/headlines.js'];
 const code = async () => (await Promise.all(CODE.map(async (f) => { const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw 0; return r.text(); }))).join('\n');
 let running = null, checkedAt = 0;
 async function checkUpdate() {

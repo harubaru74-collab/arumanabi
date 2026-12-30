@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { parseMarkdown, parsePaste, resolveSource, fingerprint, isDuplicate, sentences, cleanTitle, makeCard } from '../js/parse.js';
 import { toCasual, politeLeft } from '../js/tone.js';
 import { order, pick, flashCard, mixNews } from '../js/source.js';
-import { parseFeed, merge, cleanHeadline } from '../tools/make-headlines.mjs';
+import { parseFeed, merge, cleanHeadline, parseLink } from '../js/headlines.js';
 import { problems, twin, PREFIX } from '../tools/card-rules.mjs';
 import { arabic, contains, strayNumbers } from '../tools/page-text.mjs';
 import { roll, FRIENDS } from '../js/lucky.js';
@@ -82,6 +82,13 @@ test('同梱カードは、決まりどおりで重ならない', () => {
 });
 test('英文の「!」「?」の後ろのすき間は消えない', () => {
   assert.equal(sentences('B: Not at all! Say cheese! OK').join(''), 'B: Not at all! Say cheese! OK');
+});
+test('貼り付けから、GASのURLと合言葉を見つける', () => {
+  const url = 'https://script.google.com/macros/s/AKfycbTEST_abc-0123456789abcdef0123456789abcdef/exec', key = '0f'.repeat(16);
+  assert.deepEqual(parseLink(`合言葉：${key}\nURL ${url}`), { url, key });
+  assert.deepEqual(parseLink(`${url}\n${key}`), { url, key });
+  assert.throws(() => parseLink(url), /合言葉/);
+  assert.throws(() => parseLink(key + ' https://script.google.com/macros/s/AKfycbTEST/dev'), /URL/);
 });
 test('おさんぽ仲間は、続けては出ず、15枚以内に必ず出る', () => {
   let miss = 0, hits = 0, worst = 0; const ranks = { 1: 0, 2: 0, 3: 0 };

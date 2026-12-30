@@ -1,11 +1,8 @@
-// ニュースタブの見出し集め。GitHub Actionsから動かす。AIは使わず、RSSの見出し・媒体名・時刻・リンクだけを写す。
-// 使い方: node tools/make-headlines.mjs [--dry]
-import fs from 'node:fs';
-import { bigrams, dice, hash } from '../js/parse.js';
+// ニュースタブの見出し。自分専用のGAS（gas/NewsRelay.gs）から、このスマホにだけ届く。
+// 見出しの言葉は変えず、整える・まとめる・古いものを外すだけ。AIは使わない。
+import * as db from './store.js';
+import { bigrams, dice, hash } from './parse.js';
 
-const FILE = new URL('../data/headlines.json', import.meta.url);
-export const TOPICS = { nation: 'NATION', world: 'WORLD', business: 'BUSINESS', tech: 'TECHNOLOGY', science: 'SCIENCE', health: 'HEALTH', entame: 'ENTERTAINMENT', sports: 'SPORTS' };
-const feedUrl = (t) => `https://news.google.com/rss/headlines/section/topic/${t}?hl=ja&gl=JP&ceid=JP:ja`;
 const KEEP_DAYS = 3, MAX = 500;
 const NG = /占い|運勢|【PR】|PR TIMES|プレゼントキャンペーン|サプリメント.*(新登場|新発売)|Vietnam\.vn/;
 // 末尾に付くページ数、写真ページの印、掲載日
@@ -57,25 +54,42 @@ export function merge(old, fresh, now) {
   return out.sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, MAX);
 }
 
-async function main() {
-  const old = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE)).items : [];
-  const fresh = [];
-  let failed = 0;
-  for (const [genre, topic] of Object.entries(TOPICS)) {
-    try {
-      const r = await fetch(feedUrl(topic), { signal: AbortSignal.timeout(20000) });
-      if (!r.ok) throw new Error(r.status);
-      const got = parseFeed(await r.text(), genre);
-      if (!got.length) throw new Error('見出しが0件');
-      fresh.push(...got);
-      console.log(`✅ ${genre} ${got.length}件`);
-    } catch (e) { failed++; console.log(`❌ ${genre}: ${e.message}`); }
-  }
-  // 全部だめなときは、前回の見出しを残したまま失敗にして気づけるようにする
-  if (failed === Object.keys(TOPICS).length) process.exit(1);
-  const items = merge(old, fresh, Date.now());
-  console.log(`合計 ${items.length}件`);
-  if (process.argv.includes('--dry')) console.log(JSON.stringify(items.slice(0, 5), null, 1));
-  else fs.writeFileSync(FILE, `{"items":[\n${items.map((h) => JSON.stringify(h)).join(',\n')}\n]}\n`);
+
+/** 貼り付けられた文章から、GASのURLと合言葉を見つける。順番や余分な文字は気にしない */
+export function parseLink(text) {
+  const url = text.match(/https:\/\/script\.google\.com\/(?:a\/)?macros\/[\w./-]+?\/exec/)?.[0];
+  const key = text.replace(/https?:\/\/\S+/g, ' ').match(/(?<![\da-f])[\da-f]{32}(?![\da-f])/)?.[0];
+  if (!url) throw new Error('URLが見つからなかったよ。「https://script.google.com/」で始まって「/exec」で終わるものを貼ってね');
+  if (!key) throw new Error('合言葉が見つからなかったよ。setup を実行したときのログに出た、32文字の英数字だよ');
+  return { url, key };
 }
-if (process.argv[1]?.endsWith('make-headlines.mjs')) await main();
+async function ask({ url, key }) {
+  const r = await fetch(`${url}?key=${key}`, { signal: AbortSignal.timeout(30000) });
+  const d = await r.json();
+  if (d.error === 'key') throw Object.assign(new Error('合言葉がちがうみたい。もう一度コピーしてみてね'), { told: true });
+  const items = Object.entries(d.feeds).flatMap(([genre, xml]) => parseFeed(xml, genre));
+  if (!items.length) throw Object.assign(new Error('つながったけど、見出しが0本だったよ。少し時間をおいて試してね'), { told: true });
+  return items;
+}
+export const linked = () => db.get('newsLink');
+/** つないで、届いたら覚える。URLと合言葉はこのスマホの中だけに置き、バックアップにも入れない */
+export async function connect(text) {
+  const link = parseLink(text);
+  let items;
+  try { items = await ask(link); } catch (e) {
+    throw e.told ? e : new Error('つながらなかったよ。デプロイの「アクセスできるユーザー」が「全員」になっているか見てみてね');
+  }
+  await db.set('newsLink', link); await db.set('headlines', items);
+  return items.length;
+}
+export const disconnect = () => Promise.all([db.set('newsLink', null), db.set('headlines', [])]);
+/** 新しい見出しを取りに行く。だめなら、前に届いた分を出す */
+export async function load() {
+  const link = await linked(), old = (await db.get('headlines')) || [];
+  if (!link) return { state: 'unset', items: [] };
+  try {
+    const items = merge(old, await ask(link), Date.now());
+    await db.set('headlines', items);
+    return { state: 'ok', items };
+  } catch { return { state: 'old', items: merge(old, [], Date.now()) }; }
+}

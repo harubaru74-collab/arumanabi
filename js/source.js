@@ -1,4 +1,5 @@
 // カードの仕入れ。GitHub原稿の取り込みと、同梱パック（英語・社労士・フィットネス）の配布を受け持つ。
+import { load as loadHeadlines } from './headlines.js';
 import * as db from './store.js';
 import { parseMarkdown, rawUrl, fingerprint, isDuplicate, hash } from './parse.js';
 
@@ -176,11 +177,10 @@ export function flashCard(h) {
     sourceName: h.source, sourceUrl: h.url, sourceKind: 'article', date, time, createdAt: h.at,
   };
 }
+/** 自分専用のGASから見出しをもらう。state は ok / old（前の分） / unset（まだつないでいない） */
 export async function fetchHeadlines() {
-  const r = await fetch('data/headlines.json', { signal: AbortSignal.timeout(15000) });
-  if (r.status === 404) return [];
-  if (!r.ok) throw new Error('headlines ' + r.status);
-  return (await r.json()).items.map(flashCard);
+  const { state, items } = await loadHeadlines();
+  return { state, cards: items.map(flashCard) };
 }
 /** 新しい見出しから順に、同じジャンルが続かないように並べ、4枚ごとに解説カードを1枚はさむ */
 export function mixNews(flashes, topics) {

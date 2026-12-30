@@ -13,6 +13,16 @@ const report = (c, m, extra = '') => { if (!c) failed++; console.log(`${c ? '✅
 // 1文が1画面より長い原稿だけは「、」で終わってよい（800px以上の画面では1%まで）
 const PHONES = [['iPhone SE', 375, 667, 20, 0], ['iPhone 13 mini', 375, 812, 50, 34], ['iPhone 16', 393, 852, 59, 34], ['iPhone 16 Pro Max', 440, 956, 62, 34], ['小さい表示(SE+Safari)', 320, 568, 0, 0]];
 
+const LINK = { url: 'https://script.google.com/macros/s/TEST/exec', key: '0f'.repeat(16) };
+// 見出しの見本を、GASが渡すRSSの形にする。本物の見出し（HEADLINES）で試すときは、固定した時刻に合わせて日時をずらす
+const feeds = () => {
+  const items = JSON.parse(fs.readFileSync(process.env.HEADLINES || path.join(__dirname, 'fixtures/headlines.json'))).items, out = {};
+  const gap = process.env.HEADLINES ? Math.max(...items.map((h) => Date.parse(h.at))) - Date.parse('2026-12-30T01:00:00Z') : 0;
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  for (const h of items) out[h.genre] = (out[h.genre] || '') + `<item><title>${esc(`${h.title} - ${h.source}`)}</title><link>${esc(h.url)}</link><pubDate>${new Date(Date.parse(h.at) - gap).toUTCString()}</pubDate><description>${esc('<ol>' + h.more.map((m) => `<li><a>${esc(m.title)}</a>&nbsp;<font color="#6f6f6f">${esc(m.source)}</font></li>`).join('') + '</ol>')}</description><source url="x">${esc(h.source)}</source></item>`;
+  return out;
+};
+
 (async () => {
   await new Promise((r) => server.listen(0, r));
   const url = `http://localhost:${server.address().port}/`;
@@ -28,7 +38,7 @@ const PHONES = [['iPhone SE', 375, 667, 20, 0], ['iPhone 13 mini', 375, 812, 50,
       const headers = { 'access-control-allow-origin': '*' };
       return fs.existsSync(p) ? r.fulfill({ body: fs.readFileSync(p), headers }) : r.fulfill({ status: 404, body: '', headers });
     });
-    await ctx.route('**/data/headlines.json', (r) => (net.mode === 'down' ? r.abort() : r.fulfill({ body: fs.readFileSync(process.env.HEADLINES || path.join(__dirname, 'fixtures/headlines.json')), contentType: 'application/json' })));
+    await ctx.route('https://script.google.com/**', (r) => (net.mode === 'down' ? r.abort() : r.fulfill({ body: JSON.stringify(new URL(r.request().url()).searchParams.get('key') === LINK.key ? { feeds: feeds() } : { error: 'key' }), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } })));
     const page = await ctx.newPage();
     page.errors = [];
     page.on('pageerror', (e) => page.errors.push(e.message));
@@ -36,6 +46,7 @@ const PHONES = [['iPhone SE', 375, 667, 20, 0], ['iPhone 13 mini', 375, 812, 50,
     await page.addInitScript(([a, b]) => { const s = new CSSStyleSheet(); s.replaceSync(`:root{--sat:${a}px!important;--sab:${b}px!important}`); document.adoptedStyleSheets = [s]; }, [sat, sab]);
     await page.goto(url);
     await page.waitForFunction(() => window.__app?.views.feed.pages.length > 0);
+    if (!opt.unset) await page.evaluate(async (l) => (await import('./js/store.js')).set('newsLink', l), LINK);
     return { ctx, page, net };
   };
   const drain = async (page) => { // 在庫をためて、いろいろな長さのカードを検査に乗せる
@@ -173,6 +184,20 @@ const PHONES = [['iPhone SE', 375, 667, 20, 0], ['iPhone 13 mini', 375, 812, 50,
   ok(await page.evaluate(() => window.__app?.views.feed.pages.length > 0 && __app.saved.size === 2), '圏外で開いても、フィードと保存済みが読める');
   ok(!page.errors.length, 'エラーなし', page.errors);
   await ctx.close();
+
+  const nl = await open(375, 667, 20, 0, { unset: true });
+  await nl.page.click('#tab-news'); await nl.page.waitForFunction(() => __app.views.news.pages.length > 0);
+  ok(await nl.page.evaluate(() => __app.views.news.cards.every((c) => c.category === 'news')), 'つなぐ前のニュースタブは、解説カードだけ');
+  const link = async (t) => { await nl.page.fill('#link', t); await nl.page.click('#btn-link'); await nl.page.waitForTimeout(700); return nl.page.textContent('#link-error'); };
+  await nl.page.click('#btn-import');
+  ok(/URLが見つから/.test(await link('こんにちは')) && /合言葉がちがう/.test(await link(`${LINK.url} ${'ab'.repeat(16)}`)), 'まちがった貼り付けには、理由を出す');
+  if (SHOT) { await nl.page.locator('#btn-link').scrollIntoViewIfNeeded(); await nl.page.screenshot({ path: `${SHOT}/link.png` }); }
+  await link(`合言葉：${LINK.key}\n${LINK.url}`);
+  ok(!(await nl.page.isVisible('#sheet')) && await nl.page.evaluate(() => __app.views.news.cards.some((c) => c.category === 'flash')), 'つなぐと、見出しが届く');
+  nl.net.mode = 'down'; await nl.page.reload(); await nl.page.waitForFunction(() => window.__app?.views.feed.pages.length > 0);
+  await nl.page.click('#tab-news'); await nl.page.waitForFunction(() => __app.views.news.pages.length > 0);
+  ok(await nl.page.evaluate(() => __app.views.news.cards.some((c) => c.category === 'flash')), '圏外でも、前に届いた見出しが読める');
+  await nl.ctx.close();
 
   const fun = await open(393, 852, 59, 34);
   const sc = () => fun.page.evaluate(() => { const c = document.querySelectorAll('.scene'); return { n: c.length, now: !!c[0]?.closest('.now'), name: c[0]?.dataset.scene, card: __app.views.feed.pages[__app.at].card.id, id: c[0]?.width }; });
