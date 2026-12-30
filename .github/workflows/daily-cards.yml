@@ -40,7 +40,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data tools/progress.json
+          git add -A data tools
           if git diff --cached --quiet; then echo "足すカードなし"; exit 0; fi
           git commit -m "カードを足す $(TZ=Asia/Tokyo date +%Y-%m-%d)"
           git pull --rebase origin main
