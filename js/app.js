@@ -472,7 +472,24 @@ function setupInput() {
     }, 150);
   }).observe(feedEl);
 
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { wake(); checkUpdate(); } });
+}
+
+// ---- アプリの更新 -----------------------------------------------------
+// ホーム画面のアプリは、閉じたつもりでも裏で生きていて、古い画面のまま戻ってくる。
+// 戻ってきたときに中身が新しくなっていたら、自動で読み込み直す（読んでいた場所は残る）。
+const CODE = ['./', 'css/app.css', 'js/app.js', 'js/scenes.js', 'js/lucky.js', 'js/paginate.js', 'js/source.js'];
+const code = async () => (await Promise.all(CODE.map(async (f) => { const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw 0; return r.text(); }))).join('\n');
+let running = null, checkedAt = 0;
+async function checkUpdate() {
+  if (Date.now() - checkedAt < 5 * 60e3) return;
+  const before = checkedAt; checkedAt = Date.now();
+  try {
+    const now = await code();
+    if (running === null) running = now;
+    else if (now !== running && view === 'feed' && !document.querySelector('dialog[open]')) location.reload();
+    else if (now !== running) checkedAt = before;
+  } catch { checkedAt = before; }
 }
 
 /** 開き直したとき、今日の原稿がまだなら静かに取りに行く */
@@ -536,6 +553,7 @@ async function boot() {
   else if (cur.startAt > 0) notify('👟 前回の続きから始めるね');
   else if (s >= 2) notify(`🔥 ${s}日続いてるよ！その調子`);
 
+  setTimeout(checkUpdate, 4000);
   src.trim(new Set(saved.keys())).catch(() => {});
   navigator.storage?.persist?.();
   if (dealtDay === t && !offline) wakeSoon();

@@ -7,7 +7,7 @@ const FILES = ['./', 'css/app.css', 'manifest.webmanifest', 'icons/icon-180.png'
   'data/english.json', 'data/sharoshi.json', 'data/fitness.json', 'data/ai.json'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
@@ -18,7 +18,8 @@ self.addEventListener('activate', (e) => {
 async function networkFirst(req) {
   const cache = await caches.open(SHELL);
   const saved = () => cache.match(req, { ignoreSearch: true });
-  const net = fetch(req).then((r) => { if (r.ok) cache.put(req, r.clone()); return r; });
+  // no-cache：GitHub Pagesの「10分は古いままでいい」を無視して、変わっていないかを毎回確かめる
+  const net = fetch(req, { cache: 'no-cache' }).then((r) => { if (r.ok) cache.put(req, r.clone()); return r; });
   // 電波が弱いときに待たせすぎない
   const slow = new Promise((ok) => setTimeout(ok, 3000)).then(saved);
   try {
