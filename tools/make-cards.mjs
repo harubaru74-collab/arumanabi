@@ -7,7 +7,7 @@ import { law, lawUrl, mainText, pageText, contains, strayNumbers, arabic } from 
 // 文章が上手なモデルから順に使う。1日の上限に届いたり、使えなかったりしたら次へ
 const KEY = process.env.GEMINI_API_KEY, MODELS = [process.env.GEMINI_MODEL || 'gemini-3.5-flash', 'gemini-3.5-flash-lite'];
 const DRY = process.argv.includes('--dry');
-export const DAILY = { english: 20, sharoshi: 10, ai: 8, fitness: 1 };
+export const DAILY = { sharoshi: 10, english: 20, ai: 8, fitness: 1 };
 const at = (f) => new URL(`../${f}`, import.meta.url);
 const read = (f, or) => (fs.existsSync(at(f)) ? JSON.parse(fs.readFileSync(at(f))) : or);
 const write = (f, v) => fs.writeFileSync(at(f), JSON.stringify(v, null, 1) + '\n');
@@ -101,14 +101,14 @@ ${TONE}
 ${src.text}`,
 };
 const REVIEW = {
-  sharoshi: (cards, src) => `あなたは厳しい社労士試験の校閲者。下の【本文】だけを正しいものとして、カードを1枚ずつ確かめて。主語、条件、数字、期限、例外、義務か任意か、のどれかが本文と少しでも違う、本文に書かれていない、誤解を招く、大事な条件が抜けている、カードだけ読むと何の話かわからない、試験勉強に役立たない（理念や広報だけの話など）、のどれかなら ok を false にして。
+  sharoshi: (cards, src) => `あなたは厳しい社労士試験の校閲者。下の【本文】だけを正しいものとして、カードを1枚ずつ確かめて。主語、条件、数字、期限、例外、義務か任意か、のどれかが本文と少しでも違う、本文に書かれていない、誤解を招く、大事な条件が抜けている、カードだけ読むと何の話かわからない、試験勉強に役立たない（理念や広報だけの話など）、本文とカードの両方が、あなたの知っている法律の数字や用語と食い違う（公式ページにも「産後8週間」を「産前8週間」と書くような誤植がある）、のどれかなら ok を false にして。
 【本文】
 ${src.text}
 【カード】
 ${JSON.stringify(cards.map((c, i) => ({ i, title: c.title, summary: c.summary, detail: c.detail })))}`,
   english: (cards) => `あなたは英語のネイティブで、日本語も得意な校閲者。カードを1枚ずつ確かめて。英文が不自然、文法が間違い、訳や説明が間違い、AとBの会話がかみ合わない、コツが当たり前で中身がない、のどれかなら ok を false にして。ミニ会話に title のフレーズが入っていないのは、わざとそうしている決まりなので、それを理由に落とさない。
 ${JSON.stringify(cards.map((c, i) => ({ i, title: c.title, summary: c.summary, detail: c.detail })))}`,
-  ai: (cards) => `あなたはAIにくわしい校閲者。カードを1枚ずつ確かめて。説明が間違い、言い切りすぎ、初心者に誤解を招く、危ない使い方をすすめている、たとえや日本語が不自然、のどれかなら ok を false にして。
+  ai: (cards) => `あなたはAIにくわしい校閲者。カードを1枚ずつ確かめて。説明が間違い、言い切りすぎ、初心者に誤解を招く、危ない使い方をすすめている、たとえや日本語が不自然、誤字がある、一覧の前のほうのカードと言いたいことがほとんど同じ、のどれかなら ok を false にして。
 ${JSON.stringify(cards.map((c, i) => ({ i, title: c.title, summary: c.summary, detail: c.detail })))}`,
 };
 
@@ -189,9 +189,10 @@ async function make(pack, need, have, state) {
     }
   } else {
     const topics = { english: SCENES, ai: AI_TOPICS, fitness: FIT_TOPICS }[pack];
-    // 1回に10枚まで。英語は2つの場面から作ることになる
-    for (let i = 0; i < (need > 10 ? 3 : 2) && got.length < need; i++) {
-      const n = Math.min(10, need - got.length);
+    // 1回の枚数をおさえて、毎日2つ以上のテーマから作る（同じ話ばかりにしない）
+    const max = pack === 'ai' ? 4 : 10;
+    for (let i = 0; i < (need > max ? 3 : 2) && got.length < need; i++) {
+      const n = Math.min(max, need - got.length);
       const raw = await ask(PROMPT[pack](n + (n > 2 ? 2 : 1), pickFrom(topics, dayNo + i * 5), [...have, ...got]), listOf(CARD));
       got.push(...await sift(pack, raw, [...have, ...got]));
     }
