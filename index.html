@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>あるまなび</title>
+<meta name="description" content="ウォーキングしながら、縦スワイプだけで学べるカードアプリ">
+<meta name="theme-color" content="#101828">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="あるまなび">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main id="feed" class="feed" tabindex="0" aria-label="カード"></main>
+<div id="measure" class="feed measure" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="row">
+    <div class="tabs" role="tablist">
+      <button id="tab-feed" class="pill" role="tab" aria-selected="true">フィード</button>
+      <button id="tab-saved" class="pill" role="tab" aria-selected="false">🔖 保存済み</button>
+    </div>
+    <div class="acts">
+      <button id="btn-import" class="pill round" aria-label="取り込みとバックアップ">📥</button>
+      <button id="btn-refresh" class="pill"><span class="spin">🔄</span> <span class="lbl">更新</span></button>
+    </div>
+  </div>
+  <div class="row info">
+    <div id="notice" role="status" aria-live="polite"></div>
+    <div id="count"></div>
+  </div>
+</header>
+
+<aside class="rail" id="rail">
+  <button id="btn-save"><span class="ic">🤍</span><span class="lb">保存</span></button>
+  <button id="btn-more"><span class="ic">👀</span><span class="lb">もっと</span></button>
+</aside>
+<div class="hearts" id="hearts" aria-hidden="true"></div>
+
+<button id="next" class="pill next"></button>
+<a id="source" class="pill source" target="_blank" rel="noopener noreferrer"></a>
+<div class="bar"><i id="bar"></i></div>
+
+<dialog id="sheet" class="sheet">
+  <form method="dialog"><button class="close" aria-label="閉じる">✕</button></form>
+  <h2>📥 文章をカードにする</h2>
+  <p class="note">労務ニュースと日々のニュースは、GitHubの2つのリポジトリから自動で届くよ。ほかの文章を読みたいときに使ってね。</p>
+  <div class="cats" role="radiogroup" aria-label="カテゴリ">
+    <button type="button" role="radio" data-cat="labor" aria-checked="true">🧑‍💼 労務ニュース</button>
+    <button type="button" role="radio" data-cat="news" aria-checked="false">📰 日々のニュース</button>
+  </div>
+  <textarea id="paste" rows="7" placeholder="ここに文章を貼り付けてね（50文字以上）"></textarea>
+  <p id="paste-error" class="error" role="alert"></p>
+  <button type="button" id="btn-paste" class="primary">カードにする</button>
+  <h2>💾 バックアップ</h2>
+  <p class="note">保存したカードと読んだ記録は、このiPhoneの中だけに入っているよ。ときどき書き出しておくと安心！</p>
+  <div class="two">
+    <button type="button" id="btn-export">書き出す</button>
+    <button type="button" id="btn-restore">読み込む</button>
+  </div>
+  <input type="file" id="file" accept="application/json,.json" hidden>
+</dialog>
+
+<dialog id="install" class="sheet">
+  <form method="dialog"><button class="close" aria-label="閉じる">✕</button></form>
+  <h2>👟 ホーム画面に追加してね</h2>
+  <ol>
+    <li>Safariの<b>共有ボタン</b>（□に↑）をタップ</li>
+    <li><b>「ホーム画面に追加」</b>をタップ</li>
+    <li>できたアイコンから開くと、全画面で使えるよ✨</li>
+  </ol>
+  <p class="note">保存したカードは、ブラウザとホーム画面版で別々に記録されるよ。先に追加してから使い始めてね。</p>
+</dialog>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

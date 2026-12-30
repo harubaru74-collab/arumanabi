@@ -1,0 +1,137 @@
+// カードの仕入れ。GitHub原稿の取り込みと、同梱パック（英語・社労士・フィットネス）の配布を受け持つ。
+import * as db from './store.js';
+import { parseMarkdown, rawUrl, fingerprint, isDuplicate, hash } from './parse.js';
+
+export const ARCHIVE_FROM = '2026-06-01'; // これより前の原稿には遡らない
+const KEEP = 3000;
+const PACKS = ['english', 'sharoshi', 'fitness'];
+
+export const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date());
+export const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+
+let cards = new Map();   // 端末にある全カード
+let prints = new Map();  // 重複判定の指紋
+const packs = {};
+
+export async function init(savedCards) {
+  for (const c of await db.all('cards')) cards.set(c.id, c);
+  // 保存済みは古くなって一覧から消えても、重複判定には使う
+  for (const c of [...savedCards, ...cards.values()]) if (c.sourceRepo) prints.set(c.id, fingerprint(c));
+}
+export const allCards = () => [...cards.values()];
+
+async function add(list, dedupe = true) {
+  const fresh = [];
+  for (const c of list) {
+    if (cards.has(c.id) || prints.has(c.id)) continue;
+    if (dedupe) {
+      const p = fingerprint(c);
+      if ([...prints.values()].some((q) => isDuplicate(p, q))) continue;
+      prints.set(c.id, p);
+    }
+    cards.set(c.id, c);
+    fresh.push(c);
+  }
+  if (fresh.length) await db.put('cards', fresh);
+  return fresh;
+}
+export const addPasted = (list) => add(list, false);
+
+/** 原稿を1日分読む。無い日は null、通信エラーは例外 */
+async function fetchDay(kind, date) {
+  const r = await fetch(rawUrl(kind, date), { signal: AbortSignal.timeout(15000) });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('GitHub ' + r.status);
+  return parseMarkdown(await r.text(), kind, date);
+}
+
+/** 直近3日分。1つ失敗しても、取れた分は必ず使う */
+export async function fetchLatest() {
+  const t = today(), jobs = [];
+  for (const kind of ['labor', 'news']) for (let i = 0; i < 3; i++) jobs.push([kind, addDays(t, -i)]);
+  const res = await Promise.allSettled(jobs.map(([k, d]) => fetchDay(k, d)));
+  const list = res.flatMap((r) => r.value || []).sort((a, b) => (a.date < b.date ? 1 : -1));
+  const fresh = await add(list);
+  return { fresh, failed: res.filter((r) => r.status === 'rejected').length, total: jobs.length, gotToday: list.some((c) => c.date === t) };
+}
+
+/** まだ読んでいない古い原稿を、新しいほうから days 日分 */
+export async function fetchArchive(kind, days, want = () => true) {
+  const key = 'archive:' + kind;
+  let cur = (await db.get(key)) || addDays(today(), -3);
+  const fresh = [];
+  let found = 0, tries = 0;
+  while (found < days && tries < 30 && cur >= ARCHIVE_FROM) {
+    // 4日分ずつ先読みして、重複だらけの日や原稿の無い日が続いても待たせない
+    const dates = [0, 1, 2, 3].map((i) => addDays(cur, -i)).filter((d) => d >= ARCHIVE_FROM);
+    const got = await Promise.all(dates.map((d) => fetchDay(kind, d)));
+    for (let i = 0; i < dates.length && found < days; i++, tries++) {
+      const add1 = await add(got[i] || []);
+      fresh.push(...add1);
+      if (add1.some(want)) found++;
+      cur = addDays(dates[i], -1);
+      await db.set(key, cur);
+    }
+  }
+  return fresh;
+}
+
+async function loadPack(name) {
+  if (!packs[name]) {
+    const r = await fetch(`data/${name}.json`);
+    if (!r.ok) throw new Error('pack ' + r.status);
+    // 並びは毎回同じ順。カードを後から足しても、配った分の進み具合がずれないよう id の順で区切って混ぜる
+    const list = await r.json();
+    const out = [];
+    for (let i = 0; i < list.length; i += 12) out.push(...list.slice(i, i + 12).sort((a, b) => hash(a.id + 'mix') - hash(b.id + 'mix')));
+    packs[name] = out;
+  }
+  return packs[name];
+}
+
+/** 同梱カードを n 枚配る。ひと回りしたら「復習」としてもう一度出す */
+export async function deal(name, n) {
+  const list = await loadPack(name);
+  const st = (await db.get('dealt:' + name)) || { at: 0, round: 0 };
+  const out = [];
+  for (let i = 0; i < Math.min(n, list.length); i++) {
+    if (st.at >= list.length) { st.at = 0; st.round++; }
+    const { evidence, ...c } = list[st.at++];
+    out.push({
+      sourceName: null, sourceUrl: null, ...c,
+      sourceKind: c.sourceUrl ? 'article' : null,
+      id: st.round ? `${c.id}#${st.round}` : c.id, baseId: c.id, review: st.round > 0,
+      category: name, date: today(), createdAt: new Date().toISOString(),
+    });
+  }
+  await db.set('dealt:' + name, st);
+  return add(out, false);
+}
+export async function dealAll(counts) {
+  const out = [];
+  for (const p of PACKS) out.push(...await deal(p, counts[p]));
+  return out;
+}
+
+/** 未保存の古いカードを整理する */
+export async function trim(savedIds) {
+  const list = allCards().filter((c) => !savedIds.has(c.baseId || c.id)).sort((a, b) => (a.date < b.date ? 1 : -1));
+  const old = list.slice(KEEP).map((c) => c.id);
+  if (!old.length) return;
+  old.forEach((id) => cards.delete(id));
+  await db.del('cards', old);
+}
+
+/** 新しい日付が先。同じ日の中は「日付＋今日」を種に混ぜるので、その日のうちは並びが変わらない */
+export function order(list, now = today()) {
+  const key = (c) => hash(`${c.date}|${now}|${c.id}`);
+  const rest = [...list].sort((a, b) => (a.date === b.date ? key(a) - key(b) : a.date < b.date ? 1 : -1));
+  // 同じカテゴリが続いたら、同じ日の中から次に近い別カテゴリを先に出す
+  const out = [];
+  while (rest.length) {
+    const prev = out.at(-1)?.category;
+    const i = rest.findIndex((c) => c.date === rest[0].date && c.category !== prev);
+    out.push(rest.splice(Math.max(0, i), 1)[0]);
+  }
+  return out;
+}
