@@ -147,6 +147,39 @@ textarea { width: 100%; padding: 12px 14px; border: 2px solid #d0d5dd; border-ra
 .error { color: #b42318; font-weight: 700; font-size: 15px; min-height: 24px; }
 .primary { width: 100%; min-height: 52px; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 800; font-size: 18px; }
 
+/* ---- 動く背景（文字が読めるように、上から少し暗くする） ---- */
+.scene { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; filter: brightness(.76); pointer-events: none; }
+.scene.in { animation: scene .45s ease-out forwards; }
+@keyframes scene { to { opacity: 1; } }
+.scene ~ .content { text-shadow: 0 1px 6px rgb(0 0 0 / .4); }
+.scene ~ .mark { opacity: .2; }
+.scene ~ .content h1, .scene ~ .content .sum { animation: pop .42s cubic-bezier(.2, 1.5, .5, 1) both; }
+.scene ~ .content .sum { animation-delay: .07s; }
+@keyframes pop { from { transform: translateY(22px) scale(.95); } }
+
+/* ---- ごほうび ---- */
+.info { align-items: center; }
+#notice { flex: 1; }
+#btn-zoo { flex: none; margin: -8px -6px -8px 0; padding: 8px 6px; font-weight: 700; text-shadow: inherit; }
+#meet { position: fixed; z-index: 8; left: 50%; top: 40%; width: min(300px, 80vw); margin-left: calc(min(300px, 80vw) / -2); padding: 18px 16px 20px; border-radius: 32px; text-align: center; background: #fff; color: var(--ink); box-shadow: 0 14px 50px rgb(0 0 0 / .45); pointer-events: none; animation: meet 2.6s ease-out both; }
+#meet .em { font-size: 82px; line-height: 1.15; animation: hop .5s ease-in-out 3; }
+#meet .t { font-weight: 800; font-size: 22px; line-height: 1.4; }
+#meet .d { font-weight: 700; font-size: 14px; line-height: 1.5; color: #475467; }
+#meet.r2 { background: linear-gradient(160deg, #fff6cf, #ffd76a); }
+#meet.r3 { background: linear-gradient(120deg, #ffd1e8, #ffe9a8, #c9f7d6, #bfe3ff, #e3ccff); }
+@keyframes meet { 0% { transform: translateY(-50%) scale(.3); opacity: 0; } 12% { transform: translateY(-50%) scale(1.08); opacity: 1; } 18%, 88% { transform: translateY(-50%); opacity: 1; } 100% { transform: translateY(-90%) scale(.9); opacity: 0; } }
+@keyframes hop { 50% { transform: translateY(-14px) rotate(7deg); } }
+.confetti { position: fixed; inset: 0; z-index: 7; overflow: hidden; pointer-events: none; }
+.confetti i { position: absolute; left: var(--x); top: -20px; width: 9px; height: 15px; border-radius: 2px; animation: fall var(--t) ease-in var(--d) both; }
+@keyframes fall { to { transform: translate(var(--dx), 105vh) rotate(var(--r)); opacity: .5; } }
+#zoo-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+#zoo-list div { display: grid; justify-items: center; gap: 2px; padding: 10px 2px; border-radius: 18px; background: #eceae6; text-align: center; }
+#zoo-list .r2 { background: #ffeeb0; } #zoo-list .r3 { background: linear-gradient(130deg, #ffd1e8, #ffe9a8, #bfe3ff); }
+#zoo-list .yet { opacity: .5; }
+#zoo-list span { font-size: 34px; line-height: 1.25; } #zoo-list b { font-size: 12px; white-space: nowrap; letter-spacing: -.04em; } #zoo-list small { font-size: 11px; }
+.wide { width: 100%; min-height: 48px; border-radius: 16px; background: #eceae6; font-weight: 700; font-size: 16px; }
+
 @media (prefers-reduced-motion: reduce) {
+  .scene.in, .scene ~ .content h1, .scene ~ .content .sum, #meet .em { animation: none; } .scene { opacity: 1; }
   .page.now .mark, .hearts span, .sheet { animation: none; }
 }

@@ -47,12 +47,13 @@ export function sentences(text) {
     else if ('」』）)】”'.includes(c)) depth = Math.max(0, depth - 1);
     if (depth === 0 && '。！？!?'.includes(c)) {
       while (i + 1 < chars.length && '。！？!?'.includes(chars[i + 1])) cur += chars[++i];
+      if (/[!?]$/.test(cur) && /^ +[A-Za-z]/.test(chars.slice(i + 1, i + 4).join(''))) while (chars[i + 1] === ' ') cur += chars[++i]; // 英文どうしのすき間は残す
       // 「2026!」のような途中の記号ではなく、後ろに文が続くときだけ区切る
       out.push(cur); cur = '';
     }
   }
   if (cur.trim()) out.push(cur);
-  return out.map((s) => s.trim()).filter(Boolean);
+  return out.map((s) => s.trimStart().replace(/([^!?])\s+$/, '$1')).filter((s) => s.trim());
 }
 
 export function cleanTitle(raw) {
