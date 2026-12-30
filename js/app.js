@@ -240,6 +240,12 @@ async function stock(counts) {
   const latest = await src.fetchLatest();
   gotToday = latest.gotToday;
   const packs = await src.dealAll(counts);
+  // 保存済みの写しも、直した内容にそろえる
+  for (const c of packs) if (c.fix && saved.has(c.baseId)) {
+    const s = saved.get(c.baseId);
+    s.card = { ...c, id: c.baseId };
+    await db.put('saved', s);
+  }
   if (latest.failed < latest.total) { updatedAt = Date.now(); await db.set('updatedAt', updatedAt); }
   return { fresh: [...latest.fresh, ...packs], failed: latest.failed, offline: latest.failed === latest.total };
 }

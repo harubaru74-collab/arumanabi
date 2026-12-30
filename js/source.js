@@ -106,23 +106,38 @@ export function pick(list, st, n) {
   return { out, st: { at, round, seen: [...seen] } };
 }
 
+const dealt = (name, { evidence, fixed, ...c }, id, more) => ({
+  sourceName: null, sourceUrl: null, ...c, ...more, id, baseId: c.id, fixedOn: fixed?.date,
+  sourceKind: c.sourceUrl ? 'article' : null,
+  category: name, date: today(), createdAt: new Date().toISOString(),
+});
+
+/** もう配ったカードがあとから直されていたら、端末の中も直し、「訂正」としてもう一度届ける */
+async function dealFixes() {
+  const out = [], since = addDays(today(), -30);
+  for (const name of PACKS) for (const c of await loadPack(name)) {
+    if (!c.fixed || c.fixed.date < since) continue;
+    const old = allCards().filter((o) => o.baseId === c.id);
+    if (!old.length || old.some((o) => o.fixedOn >= c.fixed.date)) continue;
+    for (const o of old) Object.assign(o, { title: c.title, summary: c.summary, detail: c.detail, sourceName: c.sourceName || null, sourceUrl: c.sourceUrl || null, fixedOn: c.fixed.date });
+    await db.put('cards', old);
+    out.push(dealt(name, { ...c, detail: `## ここを直したよ\n${c.fixed.note}\n\n${c.detail}` }, `${c.id}!${c.fixed.date}`, { fix: true }));
+  }
+  return add(out, false);
+}
+
 export async function deal(name, n) {
   const list = await loadPack(name);
   const st = (await db.get('dealt:' + name)) || { at: 0, round: 0 };
   // 以前の記録には seen が無いので、端末にあるカードから復元する
   st.seen ||= allCards().filter((c) => c.category === name && c.baseId).map((c) => c.baseId);
   const next = pick(list, st, n);
-  const out = next.out.map(({ card: { evidence, ...c }, round }) => ({
-    sourceName: null, sourceUrl: null, ...c,
-    sourceKind: c.sourceUrl ? 'article' : null,
-    id: round ? `${c.id}#${round}` : c.id, baseId: c.id, review: round > 0,
-    category: name, date: today(), createdAt: new Date().toISOString(),
-  }));
+  const out = next.out.map(({ card, round }) => dealt(name, card, round ? `${card.id}#${round}` : card.id, { review: round > 0 }));
   await db.set('dealt:' + name, next.st);
   return add(out, false);
 }
 export async function dealAll(counts) {
-  const out = [];
+  const out = await dealFixes();
   for (const p of PACKS) out.push(...await deal(p, counts[p] || 0));
   return out;
 }
@@ -136,9 +151,9 @@ export async function trim(savedIds) {
   await db.del('cards', old);
 }
 
-/** 新しい日付が先。同じ日の中は「日付＋今日」を種に混ぜるので、その日のうちは並びが変わらない */
+/** 新しい日付が先（訂正は、その日の先頭）。同じ日の中は「日付＋今日」を種に混ぜるので、その日のうちは並びが変わらない */
 export function order(list, now = today()) {
-  const key = (c) => hash(`${c.date}|${now}|${c.id}`);
+  const key = (c) => (c.fix ? -1 : 0) || hash(`${c.date}|${now}|${c.id}`);
   const rest = [...list].sort((a, b) => (a.date === b.date ? key(a) - key(b) : a.date < b.date ? 1 : -1));
   // 同じカテゴリが続いたら、同じ日の中から次に近い別カテゴリを先に出す
   const out = [];

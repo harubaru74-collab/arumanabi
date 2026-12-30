@@ -36,6 +36,7 @@ export function buildFlow(card, page, n, N) {
   if (n === 0) {
     const [, m, d] = card.date.split('-');
     chips.append(el('span', 'date', `${+m}月${+d}日`));
+    if (card.fix) chips.append(el('span', 'chip cont', '✏️ 訂正'));
     if (card.review) chips.append(el('span', 'chip cont', '🔁 復習'));
   }
   if (N > 1) {

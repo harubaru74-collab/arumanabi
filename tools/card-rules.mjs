@@ -18,6 +18,7 @@ export function problems(pack, c) {
   bad(!/\*\*|https?:|<|\]\(/.test(all), '余計な記号');
   bad(!politeLeft(`${c.summary}\n${c.detail}`.replace(/^（.*）$/gm, '')).length, '敬語がある');
   bad(!/(だぜ|だな。|マジ|やねん|やで。|やね。)/.test(all), '口調がちがう');
+  if (c.fixed) bad(/^\d{4}-\d\d-\d\d$/.test(c.fixed.date) && c.fixed.note?.length > 9 && c.fixed.note.length <= 120 && !politeLeft(c.fixed.note.replace(/「[^」]*」/g, '')).length, '訂正の書き方がちがう');
   if (pack === 'english') {
     const talk = c.detail.split('## コツ')[0];
     bad(/^[\x20-\x7e’]+$/.test(c.title), '見出しが英語でない');

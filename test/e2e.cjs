@@ -153,7 +153,23 @@ const PHONES = [['iPhone SE', 375, 667, 20, 0], ['iPhone 13 mini', 375, 812, 50,
   await page.waitForFunction(() => window.__app?.views.feed.pages.length > 0, null, { timeout: 15000 }).catch(() => {});
   ok(await page.evaluate(() => window.__app?.views.feed.pages.length > 0 && __app.saved.size === 2), '圏外で開いても、フィードと保存済みが読める');
   ok(!page.errors.length, 'エラーなし', page.errors);
-  await ctx.close(); return finish();
+  await ctx.close();
+
+  const fx = await open(393, 852, 59, 34);
+  await fx.page.evaluate(async () => {
+    const db = await import('./js/store.js');
+    const old = { id: 'sr-036', baseId: 'sr-036', category: 'sharoshi', title: '直す前', summary: '直す前だよ', detail: '産前8週間', date: '2026-12-29' };
+    await db.put('cards', old); await db.put('saved', { id: 'sr-036', at: '2026-12-29', card: old }); await db.set('dealtDay', '2026-12-29');
+  });
+  const again = async () => { await fx.page.reload(); await fx.page.waitForFunction(() => window.__app?.views.feed.pages.length > 0); return fx.page.evaluate(() => ({ first: __app.views.feed.cards[0], chip: !!document.querySelector('.chips')?.textContent && [...document.querySelectorAll('.chip')].some((e) => e.textContent.includes('訂正')), n: __app.views.feed.cards.filter((c) => c.fix).length, old: __app.views.feed.cards.filter((c) => c.title === '直す前').length, saved: __app.saved.get('sr-036').card.detail })); };
+  let r = await again();
+  ok(r.first.fix && r.chip && /ここを直したよ/.test(r.first.detail) && !r.old, '配ったあとに直したカードが「訂正」として先頭に届き、前の写しも直る', r);
+  ok(/ここを直したよ/.test(r.saved), '保存済みのカードも直る');
+  await fx.page.evaluate(async () => (await import('./js/store.js')).set('dealtDay', '2026-12-29'));
+  r = await again();
+  ok(r.n === 1, '同じ訂正は1回だけ届く', r.n);
+  ok(!fx.page.errors.length, 'エラーなし', fx.page.errors);
+  await fx.ctx.close(); return finish();
 
   async function finish() {
   await browser.close(); server.close();
