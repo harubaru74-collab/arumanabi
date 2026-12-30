@@ -36,7 +36,7 @@ GitHub Actions（`.github/workflows/daily-cards.yml`）が毎晩 `tools/make-car
 | 見直し | 英語・社労士・AIは、書いたあとにもう一度Geminiが校閲 |
 
 - 準備：リポジトリの Settings → Secrets and variables → Actions に `GEMINI_API_KEY` を登録する。コードや文書には書かない。無いときは何も作らない。
-- モデルを変えるときは、同じ画面の Variables に `GEMINI_MODEL` を足す。
+- まず `gemini-3.5-flash` に頼み、1日の上限に届いたら `gemini-3.5-flash-lite` に切り替える。変えるときは、同じ画面の Variables に `GEMINI_MODEL` を足す。
 - 作った枚数と、使い終わった社労士の出典は `tools/progress.json` に残る。出典の一覧は `tools/sources.json`。
 - 主語や条件の取り違えは、機械の照合だけでは見つけきれない。社労士カードは出典を開いて確かめられるようにしてある。
 

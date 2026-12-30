@@ -22,6 +22,7 @@ export function problems(pack, c) {
     const talk = c.detail.split('## コツ')[0];
     bad(/^[\x20-\x7e’]+$/.test(c.title), '見出しが英語でない');
     bad(/^## ミニ会話\nA: [\x20-\x7e’]+\n（.+）\nB: [\x20-\x7e’]+\n（.+）\n\n## コツ\n.+$/.test(c.detail), '会話の形がちがう');
+    bad(!/\b(let us|i am|it is|that is|do not|i will|we are|you are|i have to have)\b/i.test(c.title), '話し言葉でない');
     bad(!words(talk).includes(words(c.title)), '会話に見出しがそのまま入っている');
   }
   if (pack === 'sharoshi') {
@@ -29,6 +30,8 @@ export function problems(pack, c) {
     bad(/\.(go\.jp|or\.jp)$/.test(URL.canParse(c.sourceUrl) ? new URL(c.sourceUrl).hostname : ''), '出典が公的なページでない');
     bad(c.sourceName && c.evidence?.length, '根拠がない');
   }
+  if (pack === 'sharoshi') bad(!/(覚えよう|確認しよう|押さえよう|おさえよう)/.test(c.summary), '要約に答えがない');
+  if (pack === 'ai') bad(/^## かんたんに言うと\n.+\n\n## 使ってみよう\n[^]*「.+」/.test(c.detail), '形がちがう');
   if (pack === 'ai') bad(!/\d/.test(all.normalize('NFKC')), '古くなる数字がある');
   return out;
 }
