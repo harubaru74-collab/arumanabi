@@ -8,7 +8,7 @@ const feedEl = $('feed');
 const pager = new Paginator($('measure'));
 const MAX_FIRST = 150, NEAR_END = 8, MAX_AUTO = 8;
 const MILESTONES = [10, 25, 50, 100, 150, 200, 300];
-const DAILY = { english: 4, sharoshi: 3, fitness: 3 }, EXTRA = { english: 2, sharoshi: 2, fitness: 2 }, AUTO = { english: 1, sharoshi: 1, fitness: 1 };
+const DAILY = { english: 4, sharoshi: 3, fitness: 1 }, EXTRA = { english: 2, sharoshi: 2, fitness: 1 }, AUTO = { english: 1, sharoshi: 1, fitness: 0 };
 
 const saved = new Map();      // id → { id, at, card }
 let read = {};                // id → 最初に読んだ日
