@@ -1,0 +1,40 @@
+name: ニュースの見出し集め
+
+# ニュースタブに出す見出しをRSSから集める。AIもSecretsも使わない。
+
+on:
+  schedule:
+    - cron: "23 2,5,8,11,14,20,23 * * *"  # 5:23〜23:23 JST に、3時間ごと
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: headlines
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 見出しを集める
+        run: node tools/make-headlines.mjs
+      - name: 公開する
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/headlines.json
+          if git diff --cached --quiet; then echo "新しい見出しなし"; exit 0; fi
+          git commit -m "見出しを更新 $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')"
+          git pull --rebase origin main
+          git push origin main
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "Pagesの更新は自動にまかせる"

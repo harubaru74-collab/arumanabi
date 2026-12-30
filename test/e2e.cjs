@@ -28,6 +28,7 @@ const PHONES = [['iPhone SE', 375, 667, 20, 0], ['iPhone 13 mini', 375, 812, 50,
       const headers = { 'access-control-allow-origin': '*' };
       return fs.existsSync(p) ? r.fulfill({ body: fs.readFileSync(p), headers }) : r.fulfill({ status: 404, body: '', headers });
     });
+    await ctx.route('**/data/headlines.json', (r) => (net.mode === 'down' ? r.abort() : r.fulfill({ body: fs.readFileSync(process.env.HEADLINES || path.join(__dirname, 'fixtures/headlines.json')), contentType: 'application/json' })));
     const page = await ctx.newPage();
     page.errors = [];
     page.on('pageerror', (e) => page.errors.push(e.message));
@@ -39,8 +40,8 @@ const PHONES = [['iPhone SE', 375, 667, 20, 0], ['iPhone 13 mini', 375, 812, 50,
   };
   const drain = async (page) => { // 在庫をためて、いろいろな長さのカードを検査に乗せる
     for (let i = 0; i < 7; i++) {
-      const n = await page.evaluate(() => { const n = __app.views.feed.pages.length; __app.go(n - 1); return n; });
-      await page.waitForFunction((n) => __app.views.feed.pages.length > n || __app.tail !== 'loading', n, { timeout: 30000 });
+      const n = await page.evaluate(() => { const n = document.querySelectorAll('#feed .page:not(.state)').length; __app.go(n - 1); return n; });
+      await page.waitForFunction((n) => document.querySelectorAll('#feed .page:not(.state)').length > n || __app.tail !== 'loading', n, { timeout: 30000 });
     }
   };
 
@@ -48,14 +49,16 @@ const PHONES = [['iPhone SE', 375, 667, 20, 0], ['iPhone 13 mini', 375, 812, 50,
   await Promise.all(PHONES.filter((p) => !only || p[0].includes(only)).map(async ([name, w, h, sat, sab]) => {
     const out = []; const ok = (...a) => out.push(a);
     const { ctx, page } = await open(w, h, sat, sab);
+    for (const tab of ['feed', 'news']) {
+    if (tab === 'news') { await page.click('#tab-news'); await page.waitForFunction(() => __app.views.news.pages.length > 0); }
     await drain(page);
-    const r = await page.evaluate(() => {
-      const bad = [], N = __app.views.feed.pages.length, box = (e) => e.getBoundingClientRect();
+    const r = await page.evaluate((tab) => {
+      const bad = [], N = __app.views[tab].pages.length, box = (e) => e.getBoundingClientRect();
       const comma = [], small = [], orphan = [], lost = [];
       const texts = new Map();
       for (let i = 0; i < N; i++) {
         __app.go(i);
-        const pg = __app.views.feed.pages[i], flow = pg.el.querySelector('.flow');
+        const pg = __app.views[tab].pages[i], flow = pg.el.querySelector('.flow');
         const f = box(flow), top = document.querySelector('.info').getBoundingClientRect().bottom;
         const lim = Math.min(box(document.getElementById('next')).top, box(document.getElementById('source')).top);
         const rail = box(document.getElementById('rail'));
@@ -77,9 +80,11 @@ const PHONES = [['iPhone SE', 375, 667, 20, 0], ['iPhone 13 mini', 375, 812, 50,
       }
       const flat = (s) => s.replace(/^## /gm, '').replace(/[\s↪：]/g, '');
       for (const [c, t] of texts) if (flat(t) !== flat(c.summary + '\n' + c.detail)) { const a = flat(t), b = flat(c.summary + '\n' + c.detail); let k = 0; while (a[k] === b[k]) k++; lost.push(`${c.id} 画面「${a.slice(k - 5, k + 15)}」元「${b.slice(k - 5, k + 15)}」`); }
+      const row = document.querySelector('.top .row');
+      if (box(row.querySelector('.tabs')).right > box(row.querySelector('.acts')).left || box(row.querySelector('.acts')).right > innerWidth) bad.push('上のボタンがはみ出す');
       return { N, cards: texts.size, bad, small, orphan, comma, lost };
-    });
-    const head = `\n■ ${name} ${w}x${h}：${r.cards}枚のカード、${r.N}画面`;
+    }, tab);
+    ok(r.N > 0, `【${tab}】${r.cards}枚のカード、${r.N}画面`);
     ok(!r.bad.length, '重なりとはみ出しなし', r.bad.length + '件 ' + r.bad.slice(0, 6).join(' / '));
     ok(!r.small.length, '本文は18.5px以上'); ok(!r.orphan.length, '小見出しがページ末に取り残されない', r.orphan.slice(0, 3));
     ok(!r.lost.length, '全文が欠けずに読める', r.lost.length + '件 ' + r.lost.slice(0, 3));
@@ -88,11 +93,12 @@ const PHONES = [['iPhone SE', 375, 667, 20, 0], ['iPhone 13 mini', 375, 812, 50,
     if (SHOT && w === 393) {
       await page.evaluate(() => 0);
       const seen = {};
-      const idx = await page.evaluate(() => __app.views.feed.pages.map((p) => [p.card.category, p.n]));
+      const idx = await page.evaluate((tab) => __app.views[tab].pages.map((p) => [p.card.genre || p.card.category, p.n]), tab);
       for (const [i, [c, n]] of idx.entries()) { const k = `${c}-${n}`; if (n < 2 && !seen[k]) { seen[k] = 1; await page.evaluate((i) => __app.go(i), i); await page.waitForTimeout(120); await page.screenshot({ path: `${SHOT}/${k}.png` }); } }
     }
+    }
     await ctx.close();
-    console.log(head); out.forEach((a) => report(...a));
+    console.log(`\n■ ${name} ${w}x${h}`); out.forEach((a) => report(...a));
   }));
 
   if (only && only !== '操作') return finish();
@@ -120,12 +126,25 @@ const PHONES = [['iPhone SE', 375, 667, 20, 0], ['iPhone 13 mini', 375, 812, 50,
     const r = await page.evaluate((i) => { const v = __app.views.feed, c = v.pages[i].card, k = v.cards.indexOf(c); return { at: __app.at, next: v.cards.slice(k + 1, k + 5).map((c) => c.category) }; }, i);
     ok(r.at === i && (process.env.MD_DIR || cat === 'english' ? r.next[0] === cat : true), `もっと（${cat}）：今の画面はそのまま、直後に同じカテゴリ`, JSON.stringify(r));
   }
+  const keep = await page.evaluate(() => __app.at), nb = (await cards()).length;
+  await page.click('#tab-news'); await page.waitForFunction(() => __app.views.news.pages.length > 0);
+  const nw = await page.evaluate(() => ({ cats: [...new Set(__app.views.news.cards.map((c) => c.category))].sort().join(), n: __app.views.news.cards.length, feed: __app.views.feed.cards.some((c) => c.category === 'flash') }));
+  ok(nw.cats === 'flash,news' && !nw.feed, 'ニュースタブは一般ニュースだけ。見出しはフィードに混ざらない', JSON.stringify(nw));
+  ok(!(await page.isVisible('#btn-more')), 'ニュースタブでは「もっと」を隠す');
+  await page.evaluate(() => __app.go(0)); await page.waitForTimeout(1100);
+  const top = await page.evaluate(() => __app.views.news.cards[0].id);
+  await page.evaluate(() => __app.go(__app.views.news.pages.length - 1)); await page.waitForTimeout(800);
+  ok((await page.evaluate(() => __app.tail)) !== 'fail', '末尾に着いても止まらない');
+  await page.click('#tab-feed');
+  ok((await page.evaluate(() => __app.at)) === keep && (await cards()).length >= nb, 'フィードに戻ると、もとの場所のまま');
   const before = await cards();
   await page.evaluate(() => __app.go(4)); await page.waitForTimeout(1200);
   const posBefore = await page.evaluate(() => __app.views.feed.pages[4].card.id);
   await page.reload(); await page.waitForFunction(() => window.__app?.at > 0, null, { timeout: 8000 }).catch(() => {});
   ok((await page.evaluate(() => __app.views.feed.pages[__app.at]?.card.id)) === posBefore, '開き直すと前回の続きから');
   ok(new Set(before).size === before.length, 'IDの重複なし');
+  await page.click('#tab-news'); await page.waitForFunction(() => __app.views.news.pages.length > 0);
+  ok(!(await page.evaluate((id) => __app.views.news.cards.some((c) => c.id === id), top)), '見たニュースは、開き直すと出てこない');
 
   await page.click('#tab-saved'); await page.waitForTimeout(200);
   ok((await page.evaluate(() => __app.views.saved.cards.length)) === 1 && !(await page.isVisible('#btn-more')), '保存済みビューに集まり、「もっと」は隠れる');

@@ -36,6 +36,15 @@ button { border: 0; background: none; cursor: pointer; touch-action: manipulatio
 .sharoshi { background: linear-gradient(165deg, #8b5fd6, #6c4ab0 48%, #43256e); }
 .fitness  { background: linear-gradient(165deg, #35a852, #27853a 48%, #116149); }
 .ai       { background: linear-gradient(165deg, #d63384, #b51e74 48%, #6d1b7a); }
+.flash    { background: linear-gradient(165deg, #475467, #344054 48%, #1d2939); }
+.g-nation   { background: linear-gradient(165deg, #e0484d, #b92f45 48%, #751a3d); }
+.g-world    { background: linear-gradient(165deg, #2b7fd4, #2260ab 48%, #1c3577); }
+.g-business { background: linear-gradient(165deg, #a8791a, #86600f 48%, #573a0c); }
+.g-tech     { background: linear-gradient(165deg, #7659dc, #5b41b5 48%, #35277a); }
+.g-science  { background: linear-gradient(165deg, #178f9e, #10707f 48%, #0c4759); }
+.g-health   { background: linear-gradient(165deg, #2f9b5b, #217a46 48%, #14513c); }
+.g-entame   { background: linear-gradient(165deg, #d8478f, #b12d73 48%, #6b1c62); }
+.g-sports   { background: linear-gradient(165deg, #d9622b, #b34a1c 48%, #6f2a1b); }
 .state    { background: linear-gradient(165deg, #232946, #101828 48%, #000); }
 
 .mark {
@@ -60,6 +69,11 @@ h1 { font-weight: 800; font-size: 30px; line-height: 1.18; overflow-wrap: anywhe
 h1.long { font-size: 27px; }
 h1.xlong { font-size: 23px; line-height: 1.25; }
 .sum { margin-top: 14px; padding: 10px 16px; border-radius: 24px; background: rgb(0 0 0 / .2); font-weight: 700; font-size: 20px; line-height: 1.5; overflow-wrap: anywhere; line-break: strict; }
+.flash h1 { font-size: 34px; line-height: 1.3; }
+.flash h1.long { font-size: 30px; }
+.flash h1.xlong { font-size: 25px; }
+.flash .body { margin-top: 24px; }
+@media (max-width: 359px) { .flash h1 { font-size: 27px; } .flash h1.long { font-size: 23px; } .flash h1.xlong { font-size: 19px; } }
 .english h1 { font-size: 44px; overflow-wrap: break-word; }
 .english h1.long { font-size: 38px; }
 .english .sum { font-size: 26px; }
@@ -95,6 +109,9 @@ h1.xlong { font-size: 23px; line-height: 1.25; }
 .tabs, .acts { display: flex; gap: 6px; }
 .tabs .pill[aria-selected=true] { background: #fff; color: var(--ink); }
 .round { padding: 7px 10px; }
+/* タブが3つ並ぶので、せまい画面ではアイコンだけにする */
+@media (max-width: 519px) { .top .lbl { display: none; } }
+@media (max-width: 359px) { .top .pill { padding: 7px 10px; } }
 .info { margin-top: 8px; padding: 0 6px; font-size: 13px; line-height: 1.4; font-weight: 700; text-shadow: 0 1px 4px rgb(0 0 0 / .45); }
 #notice { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 #count { flex: none; }

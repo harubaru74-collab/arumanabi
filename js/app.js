@@ -1,7 +1,7 @@
 import * as db from './store.js';
 import * as src from './source.js';
 import { parsePaste } from './parse.js';
-import { Paginator, buildFlow, CAT } from './paginate.js';
+import { Paginator, buildFlow, CAT, catOf, classOf } from './paginate.js';
 
 const $ = (id) => document.getElementById(id);
 const feedEl = $('feed');
@@ -15,11 +15,10 @@ let read = {};                // id → 最初に読んだ日
 let stats = { days: {}, best: 0 }; // 日ごとの読んだ枚数
 let updatedAt = null;
 let view = 'feed';
-const views = { feed: { cards: [], pages: [], at: 0 }, saved: { cards: [], pages: [], at: 0 } };
+// tail は末尾の状態: idle / loading / fail / limit / end
+const newView = () => ({ cards: [], pages: [], at: 0, tail: 'idle', autoCount: 0, startAt: 0, combo: 0, celebrated: new Set() });
+const views = { feed: newView(), news: newView(), saved: newView() };
 let cur = views.feed;
-let tail = 'idle';            // フィード末尾の状態: idle / loading / fail / limit / end
-let autoCount = 0, startAt = 0, combo = 0;
-const celebrated = new Set();
 const baseId = (c) => c.baseId || c.id;
 
 // ---- 通知 -------------------------------------------------------------
@@ -42,13 +41,13 @@ function pagesOf(card) {
 }
 function section(pg) {
   const s = document.createElement('section');
-  s.className = 'page ' + pg.card.category;
+  s.className = classOf(pg.card);
   pg.el = s;
   return s;
 }
 function fill(pg) {
   if (!pg?.el || pg.el.firstChild) return;
-  const mark = Object.assign(document.createElement('div'), { className: 'mark', textContent: CAT[pg.card.category].em });
+  const mark = Object.assign(document.createElement('div'), { className: 'mark', textContent: catOf(pg.card).em });
   mark.setAttribute('aria-hidden', 'true');
   const box = Object.assign(document.createElement('div'), { className: 'content' });
   box.append(buildFlow(pg.card, pg.page, pg.n, pg.N));
@@ -71,9 +70,12 @@ function tailSection() {
     return cur.pages.length ? stateSection('🔖', '保存済みはここまで！', 'お気に入りがたまってきたね', [['最初に戻る', toTop]])
       : stateSection('🤍', '保存したカードはまだないよ', '気になったカードは、ダブルタップか🤍で保存してね', [['フィードに戻る', () => switchView('feed')]]);
   }
+  const { tail } = cur;
   if (tail === 'loading') return stateSection('⏳', '続きを準備中だよ', 'ちょっとだけ待っててね');
   if (tail === 'fail') return stateSection('📡', '続きを取れなかったよ', '電波のいいところで、もう一度試してみてね。ここまでのカードはそのまま読めるよ', [['もう一度', () => autoLoad(true)], ['最初に戻る', toTop, true]]);
-  if (tail === 'limit') return stateSection('🎉', 'たくさん読んだね！', '続きを作ってもいい？', [['続きを作る', () => { autoCount = 0; autoLoad(true); }], ['最初に戻る', toTop, true]]);
+  if (tail === 'limit') return stateSection('🎉', 'たくさん読んだね！', '続きを作ってもいい？', [['続きを作る', () => { cur.autoCount = 0; autoLoad(true); }], ['最初に戻る', toTop, true]]);
+  if (view === 'news') return tail === 'end' ? stateSection('🏁', '全部のニュースを見たよ！', 'ニュース博士だね✨ 新しいニュースは1日に何度か届くよ', [['最初に戻る', toTop], ['フィードに戻る', () => switchView('feed'), true]])
+    : stateSection('📰', '前のニュースも見る？', 'ここからは解説カードが続くよ', [['続きを見る', () => autoLoad(true)], ['最初に戻る', toTop, true]]);
   if (!cur.pages.length) return stateSection('👟', 'さあ、はじめよう！', '最初のカードを用意するね', [['カードを作る', () => refresh()]]);
   return stateSection('🏁', 'ここまで読んだよ！', 'おつかれさま✨', [['続きを作る', () => autoLoad(true)], ['最初に戻る', toTop, true]]);
 }
@@ -114,8 +116,8 @@ function insertAt(list, pageIndex, v = views.feed) {
   return list.length;
 }
 /** 今のカードの最後のページの次 */
-function afterCurrent() {
-  const v = views.feed, c = v.pages[Math.min(Math.max(v.at, 0), v.pages.length - 1)]?.card;
+function afterCurrent(v = views.feed) {
+  const c = v.pages[Math.min(Math.max(v.at, 0), v.pages.length - 1)]?.card;
   if (!c) return v.pages.length;
   let i = v.pages.findIndex((p) => p.card === c);
   while (v.pages[i]?.card === c) i++;
@@ -139,18 +141,20 @@ function setCurrent(i) {
 
   $('bar').style.width = total ? Math.min(100, ((i + 1) / total) * 100) + '%' : '0';
   $('rail').hidden = !pg;
-  $('btn-more').hidden = view === 'saved';
+  $('btn-more').hidden = view !== 'feed';
   $('next').hidden = $('source').hidden = !pg;
 
-  if (view === 'feed') {
-    combo = Math.max(combo, i - startAt + 1);
-    for (const m of MILESTONES) if (pg && combo >= m && !celebrated.has(m)) { celebrated.add(m); if (combo === m) notify(`🎉 ${m}枚読んだよ！`); }
+  const live = view !== 'saved';
+  if (live) {
+    cur.combo = Math.max(cur.combo, i - cur.startAt + 1);
+    for (const m of MILESTONES) if (pg && cur.combo >= m && !cur.celebrated.has(m)) { cur.celebrated.add(m); if (cur.combo === m) notify(`🎉 ${m}枚読んだよ！`); }
   }
-  $('count').textContent = total && pg ? `${view === 'feed' && combo >= 3 ? `🔥${combo}　` : ''}${i + 1}/${total}枚` : '';
+  const { combo } = cur;
+  $('count').textContent = total && pg ? `${live && combo >= 3 ? `🔥${combo}　` : ''}${i + 1}/${total}枚` : '';
   if (pg) { drawPills(pg, cur.pages[i + 1]); drawSave(); }
 
   clearTimeout(readTimer);
-  if (pg && view === 'feed') {
+  if (pg && live) {
     readTimer = setTimeout(() => markRead(pg), 900);
     if (i >= total - NEAR_END) autoLoad();
   }
@@ -158,7 +162,7 @@ function setCurrent(i) {
 function drawPills(pg, nx) {
   const c = pg.card;
   $('next').textContent = pg.n + 1 < pg.N ? `⬇️ つづき ${pg.n + 2}/${pg.N}枚目へ`
-    : nx ? `次は ${CAT[nx.card.category].em} ${CAT[nx.card.category].name} ⬇️` : '次へ ⬇️';
+    : nx ? `次は ${catOf(nx.card).em} ${catOf(nx.card).name} ⬇️` : '次へ ⬇️';
   const a = $('source'), url = safeUrl(c.sourceUrl);
   if (url) {
     a.href = url;
@@ -166,7 +170,7 @@ function drawPills(pg, nx) {
     a.title = c.sourceKind === 'search' ? '記事名で検索するよ' : c.sourceName;
   } else {
     a.removeAttribute('href'); a.removeAttribute('title');
-    a.textContent = `${CAT[c.category].em} ${CAT[c.category].name}カード`;
+    a.textContent = `${catOf(c).em} ${catOf(c).name}カード`;
   }
 }
 async function markRead(pg) {
@@ -176,9 +180,11 @@ async function markRead(pg) {
   if (!seen.has(key)) {
     seen.add(key);
     stats.days[t] = (stats.days[t] || 0) + 1;
-    stats.best = Math.max(stats.best, combo);
+    stats.best = Math.max(stats.best, cur.combo);
   }
-  await Promise.all([db.set('read', read), db.set('stats', stats), db.set('pos', { date: t, id: pg.card.id, n: pg.n })]);
+  const jobs = [db.set('read', read), db.set('stats', stats)];
+  if (view === 'feed') jobs.push(db.set('pos', { date: t, id: pg.card.id, n: pg.n }));
+  await Promise.all(jobs);
 }
 const seen = new Set();
 function streak() {
@@ -196,7 +202,7 @@ function drawSave() {
   b.setAttribute('aria-pressed', on);
   b.querySelector('.ic').textContent = on ? '❤️' : '🤍';
   b.querySelector('.lb').textContent = on ? '保存済み' : '保存';
-  $('tab-saved').textContent = `🔖 保存済み${saved.size ? ` ${saved.size}` : ''}`;
+  $('saved-n').textContent = saved.size ? ` ${saved.size}` : '';
 }
 function hearts() {
   const h = $('hearts');
@@ -250,6 +256,7 @@ async function stock(counts) {
   return { fresh: [...latest.fresh, ...packs], failed: latest.failed, offline: latest.failed === latest.total };
 }
 function refresh() {
+  if (view === 'news') return loadNews(true);
   return queue(async () => {
     busy(true);
     try {
@@ -257,30 +264,75 @@ function refresh() {
       if (view !== 'feed') switchView('feed');
       insertAt(src.order(r.fresh), 0);
       drawTail();
-      startAt = 0; go(0);
+      cur.startAt = 0; go(0);
       notify(r.offline ? '📡 ニュースを取れなかったよ。手元のカードを足しておいたね' : r.failed ? `新しいカードが${r.fresh.length}枚届いたよ！（一部は取れなかったよ）` : `新しいカードが${r.fresh.length}枚届いたよ！`);
     } catch { notify('⚠️ 更新できなかったよ。今あるカードはそのまま読めるよ'); }
     busy(false);
   });
 }
-let loading = false;
+/** ニュースタブの中身を作る。もう見たものは出さない。force は🔄を押したとき */
+let newsAt = 0;
+function loadNews(force) {
+  const v = views.news;
+  if (!force && Date.now() - newsAt < 30 * 60e3) return;
+  if (!v.cards.length) { v.tail = 'loading'; drawTail(); }
+  return queue(async () => {
+    busy(true);
+    try {
+      const have = new Set(v.cards.map((c) => c.id)), fine = (c) => !read[c.id] && !have.has(c.id);
+      const [heads, latest] = await Promise.allSettled([src.fetchHeadlines(), src.fetchLatest()]);
+      const failed = heads.status === 'rejected';
+      const list = src.mixNews((heads.value || []).filter(fine), src.allCards().filter((c) => c.category === 'news' && fine(c)));
+      // fetchLatest で届いた労務やAIのカードも、フィードから漏れないように足しておく
+      insertAt(src.order(latest.value?.fresh || []), afterCurrent());
+      if (!failed) newsAt = Date.now();
+      const first = !v.cards.length;
+      insertAt(list, first ? 0 : afterCurrent(v), v);
+      if (first || list.length) v.tail = 'idle';
+      if (view === 'news') {
+        drawTail();
+        if (first) { v.startAt = 0; go(0); }
+        const n = list.filter((c) => c.category === 'flash').length;
+        notify(failed ? '📡 最新の見出しを取れなかったよ。手元のニュースを出すね' : n ? `📰 新しいニュースが${n}本あるよ！${first ? '' : '次から続くよ⬇️'}` : '📰 新しいニュースは、まだ届いていないよ');
+        if (!v.pages.length) autoLoad(true);
+      }
+    } catch { v.tail = 'fail'; if (view === 'news') { drawTail(); notify('⚠️ ニュースを読み込めなかったよ'); } }
+    busy(false);
+  });
+}
+/** 見出しを見終わったら、前の日の解説カードを足し続ける */
+function autoLoadNews() {
+  const v = views.news;
+  v.tail = 'loading'; drawTail();
+  queue(async () => {
+    try {
+      const got = (await src.fetchArchive('news', 3, (c) => c.category === 'news')).filter((c) => c.category === 'news');
+      v.autoCount++;
+      v.tail = got.length ? 'idle' : 'end';
+      insertAt(got, v.pages.length, v);
+      if (got.length && view === 'news') notify(`解説カードを${got.length}枚足したよ！`);
+    } catch { v.tail = 'fail'; }
+    if (view === 'news') drawTail();
+  });
+}
 function autoLoad(manual) {
-  if (loading || (!manual && tail !== 'idle')) return;
-  if (!manual && autoCount >= MAX_AUTO) { tail = 'limit'; drawTail(); return; }
-  loading = true; tail = 'loading'; drawTail();
+  const v = cur;
+  if (v.tail === 'loading' || (!manual && v.tail !== 'idle')) return;
+  if (!manual && v.autoCount >= MAX_AUTO) { v.tail = 'limit'; drawTail(); return; }
+  if (view === 'news') { autoLoadNews(); return; }
+  v.tail = 'loading'; drawTail();
   queue(async () => {
     const got = [];
     const res = await Promise.allSettled([src.fetchArchive('labor', 2), src.fetchArchive('news', 2)]);
     res.forEach((r) => r.value && got.push(...r.value));
     try { got.push(...await src.dealAll(AUTO)); } catch { /* 原稿だけで続ける */ }
-    autoCount++;
+    v.autoCount++;
     const failed = res.every((r) => r.status === 'rejected');
-    tail = failed ? 'fail' : 'idle';
+    v.tail = failed ? 'fail' : 'idle';
     insertAt(src.order(got), views.feed.pages.length);
     if (view === 'feed') drawTail();
-    if (got.length) notify(`続きを${got.length}枚足したよ！`);
-    loading = false;
-  }).catch(() => { loading = false; tail = 'fail'; if (view === 'feed') drawTail(); });
+    if (got.length && view === 'feed') notify(`続きを${got.length}枚足したよ！`);
+  }).catch(() => { v.tail = 'fail'; if (view === 'feed') drawTail(); });
 }
 function more() {
   const pg = cur.pages[cur.at];
@@ -308,11 +360,13 @@ function switchView(v) {
   if (v === view) { toTop(); return; }
   view = v; cur = views[v];
   $('tab-feed').setAttribute('aria-selected', v === 'feed');
+  $('tab-news').setAttribute('aria-selected', v === 'news');
   $('tab-saved').setAttribute('aria-selected', v === 'saved');
   if (v === 'saved') {
     cur.cards = [...saved.values()].sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 200).map((s) => s.card);
     rebuild(0);
   } else rebuild(Math.max(0, cur.at));
+  if (v === 'news') loadNews();
 }
 
 // ---- 取り込みとバックアップ -------------------------------------------
@@ -329,7 +383,7 @@ function setupSheet() {
       if (!list.length) throw new Error('カードにできる文章が見つからなかったよ🙏');
       $('paste').value = ''; sheet.close();
       if (view !== 'feed') switchView('feed');
-      insertAt(list, 0); drawTail(); startAt = 0; go(0);
+      insertAt(list, 0); drawTail(); cur.startAt = 0; go(0);
       notify(`📥 ${list.length}枚のカードにしたよ！`);
     } catch (e) { $('paste-error').textContent = e.message; }
   };
@@ -390,6 +444,7 @@ function setupInput() {
   $('btn-more').onclick = more;
   $('btn-refresh').onclick = refresh;
   $('tab-feed').onclick = () => switchView('feed');
+  $('tab-news').onclick = () => switchView('news');
   $('tab-saved').onclick = () => switchView('saved');
   $('next').onclick = () => feedEl.scrollTo({ top: (cur.at + 1) * feedEl.clientHeight, behavior: 'smooth' });
   document.addEventListener('keydown', (e) => {
@@ -418,6 +473,7 @@ function setupInput() {
 
 /** 開き直したとき、今日の原稿がまだなら静かに取りに行く */
 async function wake() {
+  if (view === 'news') loadNews();
   if (gotToday && dealtDay === src.today()) return;
   if (updatedAt && Date.now() - updatedAt < 30 * 60e3 && dealtDay === src.today()) return;
   queue(async () => {
@@ -425,7 +481,7 @@ async function wake() {
     const r = await stock(newDay ? DAILY : {});
     dealtDay = src.today(); await db.set('dealtDay', dealtDay);
     const n = insertAt(src.order(r.fresh), afterCurrent());
-    if (n) notify(`新しいカードが${n}枚届いたよ！次から続くよ⬇️`);
+    if (n && view === 'feed') notify(`新しいカードが${n}枚届いたよ！次から続くよ⬇️`);
   }).catch(() => {});
 }
 
@@ -441,6 +497,9 @@ async function boot() {
 
   for (const s of await db.all('saved')) saved.set(s.id, s);
   read = (await db.get('read')) || {};
+  // 見出しは3日で入れ替わるので、古い見出しの読んだ記録は残さない
+  const old = src.addDays(src.today(), -14);
+  for (const id in read) if (id.startsWith('fl:') && read[id] < old) delete read[id];
   stats = (await db.get('stats')) || stats;
   updatedAt = await db.get('updatedAt');
   dealtDay = await db.get('dealtDay');
@@ -461,15 +520,15 @@ async function boot() {
   const pos = await db.get('pos');
   views.feed.pages = list.flatMap(pagesOf);
   let at = pos?.date === t ? views.feed.pages.findIndex((p) => p.card.id === pos.id && p.n === pos.n) : 0;
-  startAt = Math.max(0, at);
-  rebuild(startAt);
+  cur.startAt = Math.max(0, at);
+  rebuild(cur.startAt);
   if (!list.length && offline) {
     tailEl.replaceWith(tailEl = stateSection('📡', 'カードを読み込めなかったよ', '電波のいいところで、もう一度開いてね', [['再読み込み', () => location.reload()]]));
   }
   drawSave(); showUpdated();
   const s = streak() || (stats.days[src.addDays(t, -1)] ? 1 : 0);
   if (offline && list.length) notify('📡 オフラインだよ。手元のカードで続けられるよ');
-  else if (startAt > 0) notify('👟 前回の続きから始めるね');
+  else if (cur.startAt > 0) notify('👟 前回の続きから始めるね');
   else if (s >= 2) notify(`🔥 ${s}日続いてるよ！その調子`);
 
   src.trim(new Set(saved.keys())).catch(() => {});
@@ -486,4 +545,4 @@ boot().catch((e) => {
   feedEl.replaceChildren(stateSection('😢', '読み込みに失敗しちゃった', 'もう一度試してみてね', [['再読み込み', () => location.reload()]]));
 });
 // 自動テスト用の覗き窓（画面の表示には使わない）
-window.__app = { views, saved, get at() { return cur.at; }, go, get tail() { return tail; } };
+window.__app = { views, saved, get at() { return cur.at; }, go, get tail() { return cur.tail; } };

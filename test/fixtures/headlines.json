@@ -1,0 +1,660 @@
+{
+ "items": [
+  {
+   "id": "fl:t0",
+   "genre": "nation",
+   "title": "架空の市で新しい図書館が開館、初日に2,000人が来館",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test0",
+   "at": "2026-12-30T00:50:00.000Z",
+   "more": []
+  },
+  {
+   "id": "fl:t1",
+   "genre": "world",
+   "title": "架空の国の首脳が会談、貿易協定の見直しで合意",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test1",
+   "at": "2026-12-30T00:33:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    }
+   ]
+  },
+  {
+   "id": "fl:t2",
+   "genre": "business",
+   "title": "架空電機が来春から初任給を引き上げ、3年連続で過去最高に",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test2",
+   "at": "2026-12-30T00:16:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    },
+    {
+     "title": "背景に何があるのか、専門家が3つのポイントで解説",
+     "source": "テストテレビ"
+    }
+   ]
+  },
+  {
+   "id": "fl:t3",
+   "genre": "tech",
+   "title": "架空社が折りたためる新型端末を発表",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test3",
+   "at": "2026-12-29T23:59:00.000Z",
+   "more": []
+  },
+  {
+   "id": "fl:t4",
+   "genre": "science",
+   "title": "架空大の研究チームが深海で新種の生き物を発見、国際的な学術誌に掲載",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test4",
+   "at": "2026-12-29T23:42:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    }
+   ]
+  },
+  {
+   "id": "fl:t5",
+   "genre": "health",
+   "title": "架空県でインフルエンザの患者が増加、手洗いなどの対策を呼びかけ",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test5",
+   "at": "2026-12-29T23:25:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    },
+    {
+     "title": "背景に何があるのか、専門家が3つのポイントで解説",
+     "source": "テストテレビ"
+    }
+   ]
+  },
+  {
+   "id": "fl:t6",
+   "genre": "entame",
+   "title": "架空の映画が公開10日で観客100万人を突破、続編の制作も決定",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test6",
+   "at": "2026-12-29T23:08:00.000Z",
+   "more": []
+  },
+  {
+   "id": "fl:t7",
+   "genre": "sports",
+   "title": "架空チームが延長戦を制して初優勝",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test7",
+   "at": "2026-12-29T22:51:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    }
+   ]
+  },
+  {
+   "id": "fl:t8",
+   "genre": "nation",
+   "title": "架空の市で新しい図書館が開館、初日に2,000人が来館（続報8）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test8",
+   "at": "2026-12-29T22:34:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    },
+    {
+     "title": "背景に何があるのか、専門家が3つのポイントで解説",
+     "source": "テストテレビ"
+    }
+   ]
+  },
+  {
+   "id": "fl:t9",
+   "genre": "world",
+   "title": "架空の国の首脳が会談、貿易協定の見直しで合意（続報9）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test9",
+   "at": "2026-12-29T22:17:00.000Z",
+   "more": []
+  },
+  {
+   "id": "fl:t10",
+   "genre": "business",
+   "title": "架空電機が来春から初任給を引き上げ、3年連続で過去最高に（続報10）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test10",
+   "at": "2026-12-29T22:00:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    }
+   ]
+  },
+  {
+   "id": "fl:t11",
+   "genre": "tech",
+   "title": "【11】架空社が折りたためる新型端末を発表。来年度にも追加の計画を公表する見通しで、周辺の自治体も協力する方針",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test11",
+   "at": "2026-12-29T21:43:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    },
+    {
+     "title": "背景に何があるのか、専門家が3つのポイントで解説",
+     "source": "テストテレビ"
+    }
+   ]
+  },
+  {
+   "id": "fl:t12",
+   "genre": "science",
+   "title": "架空大の研究チームが深海で新種の生き物を発見、国際的な学術誌に掲載（続報12）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test12",
+   "at": "2026-12-29T21:26:00.000Z",
+   "more": []
+  },
+  {
+   "id": "fl:t13",
+   "genre": "health",
+   "title": "架空県でインフルエンザの患者が増加、手洗いなどの対策を呼びかけ（続報13）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test13",
+   "at": "2026-12-29T21:09:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    }
+   ]
+  },
+  {
+   "id": "fl:t14",
+   "genre": "entame",
+   "title": "架空の映画が公開10日で観客100万人を突破、続編の制作も決定（続報14）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test14",
+   "at": "2026-12-29T20:52:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    },
+    {
+     "title": "背景に何があるのか、専門家が3つのポイントで解説",
+     "source": "テストテレビ"
+    }
+   ]
+  },
+  {
+   "id": "fl:t15",
+   "genre": "sports",
+   "title": "架空チームが延長戦を制して初優勝（続報15）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test15",
+   "at": "2026-12-29T20:35:00.000Z",
+   "more": []
+  },
+  {
+   "id": "fl:t16",
+   "genre": "nation",
+   "title": "架空の市で新しい図書館が開館、初日に2,000人が来館（続報16）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test16",
+   "at": "2026-12-29T20:18:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    }
+   ]
+  },
+  {
+   "id": "fl:t17",
+   "genre": "world",
+   "title": "架空の国の首脳が会談、貿易協定の見直しで合意（続報17）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test17",
+   "at": "2026-12-29T20:01:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    },
+    {
+     "title": "背景に何があるのか、専門家が3つのポイントで解説",
+     "source": "テストテレビ"
+    }
+   ]
+  },
+  {
+   "id": "fl:t18",
+   "genre": "business",
+   "title": "架空電機が来春から初任給を引き上げ、3年連続で過去最高に（続報18）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test18",
+   "at": "2026-12-29T19:44:00.000Z",
+   "more": []
+  },
+  {
+   "id": "fl:t19",
+   "genre": "tech",
+   "title": "架空社が折りたためる新型端末を発表（続報19）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test19",
+   "at": "2026-12-29T19:27:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    }
+   ]
+  },
+  {
+   "id": "fl:t20",
+   "genre": "science",
+   "title": "架空大の研究チームが深海で新種の生き物を発見、国際的な学術誌に掲載（続報20）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test20",
+   "at": "2026-12-29T19:10:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    },
+    {
+     "title": "背景に何があるのか、専門家が3つのポイントで解説",
+     "source": "テストテレビ"
+    }
+   ]
+  },
+  {
+   "id": "fl:t21",
+   "genre": "health",
+   "title": "架空県でインフルエンザの患者が増加、手洗いなどの対策を呼びかけ（続報21）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test21",
+   "at": "2026-12-29T18:53:00.000Z",
+   "more": []
+  },
+  {
+   "id": "fl:t22",
+   "genre": "entame",
+   "title": "【22】架空の映画が公開10日で観客100万人を突破、続編の制作も決定。来年度にも追加の計画を公表する見通しで、周辺の自治体も協力する方針",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test22",
+   "at": "2026-12-29T18:36:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    }
+   ]
+  },
+  {
+   "id": "fl:t23",
+   "genre": "sports",
+   "title": "架空チームが延長戦を制して初優勝（続報23）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test23",
+   "at": "2026-12-29T18:19:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    },
+    {
+     "title": "背景に何があるのか、専門家が3つのポイントで解説",
+     "source": "テストテレビ"
+    }
+   ]
+  },
+  {
+   "id": "fl:t24",
+   "genre": "nation",
+   "title": "架空の市で新しい図書館が開館、初日に2,000人が来館（続報24）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test24",
+   "at": "2026-12-29T18:02:00.000Z",
+   "more": []
+  },
+  {
+   "id": "fl:t25",
+   "genre": "world",
+   "title": "架空の国の首脳が会談、貿易協定の見直しで合意（続報25）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test25",
+   "at": "2026-12-29T17:45:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    }
+   ]
+  },
+  {
+   "id": "fl:t26",
+   "genre": "business",
+   "title": "架空電機が来春から初任給を引き上げ、3年連続で過去最高に（続報26）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test26",
+   "at": "2026-12-29T17:28:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    },
+    {
+     "title": "背景に何があるのか、専門家が3つのポイントで解説",
+     "source": "テストテレビ"
+    }
+   ]
+  },
+  {
+   "id": "fl:t27",
+   "genre": "tech",
+   "title": "架空社が折りたためる新型端末を発表（続報27）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test27",
+   "at": "2026-12-29T17:11:00.000Z",
+   "more": []
+  },
+  {
+   "id": "fl:t28",
+   "genre": "science",
+   "title": "架空大の研究チームが深海で新種の生き物を発見、国際的な学術誌に掲載（続報28）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test28",
+   "at": "2026-12-29T16:54:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    }
+   ]
+  },
+  {
+   "id": "fl:t29",
+   "genre": "health",
+   "title": "架空県でインフルエンザの患者が増加、手洗いなどの対策を呼びかけ（続報29）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test29",
+   "at": "2026-12-29T16:37:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    },
+    {
+     "title": "背景に何があるのか、専門家が3つのポイントで解説",
+     "source": "テストテレビ"
+    }
+   ]
+  },
+  {
+   "id": "fl:t30",
+   "genre": "entame",
+   "title": "架空の映画が公開10日で観客100万人を突破、続編の制作も決定（続報30）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test30",
+   "at": "2026-12-29T16:20:00.000Z",
+   "more": []
+  },
+  {
+   "id": "fl:t31",
+   "genre": "sports",
+   "title": "架空チームが延長戦を制して初優勝（続報31）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test31",
+   "at": "2026-12-29T16:03:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    }
+   ]
+  },
+  {
+   "id": "fl:t32",
+   "genre": "nation",
+   "title": "架空の市で新しい図書館が開館、初日に2,000人が来館（続報32）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test32",
+   "at": "2026-12-29T15:46:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    },
+    {
+     "title": "背景に何があるのか、専門家が3つのポイントで解説",
+     "source": "テストテレビ"
+    }
+   ]
+  },
+  {
+   "id": "fl:t33",
+   "genre": "world",
+   "title": "【33】架空の国の首脳が会談、貿易協定の見直しで合意。来年度にも追加の計画を公表する見通しで、周辺の自治体も協力する方針",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test33",
+   "at": "2026-12-29T15:29:00.000Z",
+   "more": []
+  },
+  {
+   "id": "fl:t34",
+   "genre": "business",
+   "title": "架空電機が来春から初任給を引き上げ、3年連続で過去最高に（続報34）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test34",
+   "at": "2026-12-29T15:12:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    }
+   ]
+  },
+  {
+   "id": "fl:t35",
+   "genre": "tech",
+   "title": "架空社が折りたためる新型端末を発表（続報35）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test35",
+   "at": "2026-12-29T14:55:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    },
+    {
+     "title": "背景に何があるのか、専門家が3つのポイントで解説",
+     "source": "テストテレビ"
+    }
+   ]
+  },
+  {
+   "id": "fl:t36",
+   "genre": "science",
+   "title": "架空大の研究チームが深海で新種の生き物を発見、国際的な学術誌に掲載（続報36）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test36",
+   "at": "2026-12-29T14:38:00.000Z",
+   "more": []
+  },
+  {
+   "id": "fl:t37",
+   "genre": "health",
+   "title": "架空県でインフルエンザの患者が増加、手洗いなどの対策を呼びかけ（続報37）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test37",
+   "at": "2026-12-29T14:21:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    }
+   ]
+  },
+  {
+   "id": "fl:t38",
+   "genre": "entame",
+   "title": "架空の映画が公開10日で観客100万人を突破、続編の制作も決定（続報38）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test38",
+   "at": "2026-12-29T14:04:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    },
+    {
+     "title": "背景に何があるのか、専門家が3つのポイントで解説",
+     "source": "テストテレビ"
+    }
+   ]
+  },
+  {
+   "id": "fl:t39",
+   "genre": "sports",
+   "title": "架空チームが延長戦を制して初優勝（続報39）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test39",
+   "at": "2026-12-29T13:47:00.000Z",
+   "more": []
+  },
+  {
+   "id": "fl:t40",
+   "genre": "nation",
+   "title": "架空の市で新しい図書館が開館、初日に2,000人が来館（続報40）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test40",
+   "at": "2026-12-29T13:30:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    }
+   ]
+  },
+  {
+   "id": "fl:t41",
+   "genre": "world",
+   "title": "架空の国の首脳が会談、貿易協定の見直しで合意（続報41）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test41",
+   "at": "2026-12-29T13:13:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    },
+    {
+     "title": "背景に何があるのか、専門家が3つのポイントで解説",
+     "source": "テストテレビ"
+    }
+   ]
+  },
+  {
+   "id": "fl:t42",
+   "genre": "business",
+   "title": "架空電機が来春から初任給を引き上げ、3年連続で過去最高に（続報42）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test42",
+   "at": "2026-12-29T12:56:00.000Z",
+   "more": []
+  },
+  {
+   "id": "fl:t43",
+   "genre": "tech",
+   "title": "架空社が折りたためる新型端末を発表（続報43）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test43",
+   "at": "2026-12-29T12:39:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    }
+   ]
+  },
+  {
+   "id": "fl:t44",
+   "genre": "science",
+   "title": "【44】架空大の研究チームが深海で新種の生き物を発見、国際的な学術誌に掲載。来年度にも追加の計画を公表する見通しで、周辺の自治体も協力する方針",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test44",
+   "at": "2026-12-29T12:22:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    },
+    {
+     "title": "背景に何があるのか、専門家が3つのポイントで解説",
+     "source": "テストテレビ"
+    }
+   ]
+  },
+  {
+   "id": "fl:t45",
+   "genre": "health",
+   "title": "架空県でインフルエンザの患者が増加、手洗いなどの対策を呼びかけ（続報45）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test45",
+   "at": "2026-12-29T12:05:00.000Z",
+   "more": []
+  },
+  {
+   "id": "fl:t46",
+   "genre": "entame",
+   "title": "架空の映画が公開10日で観客100万人を突破、続編の制作も決定（続報46）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test46",
+   "at": "2026-12-29T11:48:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    }
+   ]
+  },
+  {
+   "id": "fl:t47",
+   "genre": "sports",
+   "title": "架空チームが延長戦を制して初優勝（続報47）",
+   "source": "テスト通信",
+   "url": "https://news.google.com/rss/articles/test47",
+   "at": "2026-12-29T11:31:00.000Z",
+   "more": [
+    {
+     "title": "関係者「地域のにぎわいにつなげたい」と期待を語る",
+     "source": "テスト新聞"
+    },
+    {
+     "title": "背景に何があるのか、専門家が3つのポイントで解説",
+     "source": "テストテレビ"
+    }
+   ]
+  }
+ ]
+}

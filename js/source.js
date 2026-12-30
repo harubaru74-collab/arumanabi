@@ -164,3 +164,36 @@ export function order(list, now = today()) {
   }
   return out;
 }
+
+// ---- ニュースタブ -----------------------------------------------------
+const clock = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+/** 集めてある見出しを、見出しカードにする。見出しの言葉は変えない */
+export function flashCard(h) {
+  const [date, time] = clock.format(new Date(h.at)).split(' ');
+  return {
+    id: h.id, category: 'flash', genre: h.genre, title: h.title, summary: '',
+    detail: h.more?.length ? '## ほかの見出し\n' + h.more.map((m) => `・${m.title}（${m.source}）`).join('\n') : '',
+    sourceName: h.source, sourceUrl: h.url, sourceKind: 'article', date, time, createdAt: h.at,
+  };
+}
+export async function fetchHeadlines() {
+  const r = await fetch('data/headlines.json', { signal: AbortSignal.timeout(15000) });
+  if (r.status === 404) return [];
+  if (!r.ok) throw new Error('headlines ' + r.status);
+  return (await r.json()).items.map(flashCard);
+}
+/** 新しい見出しから順に、同じジャンルが続かないように並べ、4枚ごとに解説カードを1枚はさむ */
+export function mixNews(flashes, topics) {
+  const rest = [...flashes].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+  const deep = [...topics].sort((a, b) => (a.date < b.date ? 1 : -1));
+  const out = [];
+  let prev;
+  while (rest.length) {
+    // 新しさを大きく崩さないよう、近くの12枚からだけ選ぶ
+    const i = rest.slice(0, 12).findIndex((c) => c.genre !== prev);
+    const [c] = rest.splice(Math.max(0, i), 1);
+    out.push(c); prev = c.genre;
+    if (deep.length && out.length % 5 === 4) out.push(deep.shift());
+  }
+  return [...out, ...deep];
+}

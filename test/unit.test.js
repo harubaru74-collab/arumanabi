@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { parseMarkdown, parsePaste, resolveSource, fingerprint, isDuplicate, sentences, cleanTitle, makeCard } from '../js/parse.js';
 import { toCasual, politeLeft } from '../js/tone.js';
-import { order, pick } from '../js/source.js';
+import { order, pick, flashCard, mixNews } from '../js/source.js';
+import { parseFeed, merge, cleanHeadline } from '../tools/make-headlines.mjs';
 import { problems, twin, PREFIX } from '../tools/card-rules.mjs';
 import { arabic, contains, strayNumbers } from '../tools/page-text.mjs';
 import { sift } from '../tools/make-cards.mjs';
@@ -106,4 +107,36 @@ test('ひと回りしたあとに足したカードは、復習より先に新�
   r = pick(l(5), r.st, 4); assert.equal(show(r), 'c3#1,c4#1,c5#1,c1#2');
   // 以前の形の記録（round 0 で最後まで配り終えたところ）からも、復習に入れる
   assert.equal(show(pick(l(3), { at: 3, round: 0, seen: ['c1', 'c2', 'c3'] }, 1)), 'c1#1');
+});
+
+const item = (t, s, d, more = '') => `<item><title>${t} - ${s}</title><link>https://news.google.com/rss/articles/${encodeURIComponent(t)}?oc=5</link><pubDate>${d}</pubDate><description>${more}</description><source url="https://example.jp">${s}</source></item>`;
+test('RSSから見出し・媒体・時刻・ほかの見出しを写す', () => {
+  const li = (t, s) => `&lt;li&gt;&lt;a href="https://x.jp" target="_blank"&gt;${t}&lt;/a&gt;&amp;nbsp;&amp;nbsp;&lt;font color="#6f6f6f"&gt;${s}&lt;/font&gt;&lt;/li&gt;`;
+  const xml = item('A&amp;B社、来年4月に新工場を建設へ', '例新聞', 'Wed, 30 Dec 2026 01:05:00 GMT', `&lt;ol&gt;${li('A&amp;amp;B社、来年4月に新工場を建設へ', '例新聞')}${li('工場建設で地元に500人の雇用', '例テレビ')}&lt;/ol&gt;`)
+    + item('きょうの占い', '例新聞', 'Wed, 30 Dec 2026 01:05:00 GMT');
+  const [h, ...none] = parseFeed(xml, 'business');
+  assert.equal(none.length, 0);
+  assert.equal(h.title, 'A&B社、来年4月に新工場を建設へ');
+  assert.deepEqual(h.more, [{ title: '工場建設で地元に500人の雇用', source: '例テレビ' }]);
+  const c = flashCard(h);
+  assert.deepEqual([c.date, c.time, c.sourceName], ['2026-12-30', '10:05', '例新聞']);
+  assert.equal(cleanHeadline('事件の記憶をたどる特集記事 | BSSニュース | BSS山陰放送 (1ページ)', 'TBS'), '事件の記憶をたどる特集記事');
+  assert.equal(cleanHeadline('次世代機で空気を変えられるか：2026年のアキバ（後編）（1/4 ページ） - ITmedia PC USER', 'ITmedia'), '次世代機で空気を変えられるか：2026年のアキバ（後編）');
+  assert.equal(cleanHeadline('円相場の推移 - 東京円、162円台半ば - 写真・画像(1/1)', '例'), '円相場の推移 - 東京円、162円台半ば');
+  assert.equal(cleanHeadline('全国の300人に聞いた人気ランキング（1/3） | 例サイト', '例'), '全国の300人に聞いた人気ランキング');
+  assert.equal(cleanHeadline('架空高校が初戦を突破（2回戦）', '例'), '架空高校が初戦を突破（2回戦）');
+});
+test('見出しは、3日より前と同じ話題を外し、前からのIDを残す', () => {
+  const now = Date.parse('2026-12-30T12:00:00Z'), h = (id, title, at) => ({ id, title, at, genre: 'nation' });
+  const out = merge([h('a', '東京で初雪を観測、平年より4日早い', '2026-12-30T01:00:00Z'), h('z', '古いニュースの見出しです', '2026-12-26T01:00:00Z')],
+    [h('b', '東京で初雪を観測、平年より4日早く', '2026-12-30T02:00:00Z'), h('c', '高速道路の渋滞がピークに', '2026-12-30T03:00:00Z')], now);
+  assert.deepEqual(out.map((x) => x.id), ['c', 'a']);
+});
+test('ニュースは同じジャンルが続かず、解説カードがはさまり、1枚も減らない', () => {
+  const f = Array.from({ length: 40 }, (_, i) => ({ id: 'f' + i, category: 'flash', genre: ['nation', 'nation', 'sports', 'world'][i % 4], createdAt: `2026-12-30T${String(i % 24).padStart(2, '0')}:00:00Z` }));
+  const out = mixNews(f, news.filter((c) => c.category === 'news'));
+  assert.equal(new Set(out.map((c) => c.id)).size, 43);
+  assert.equal(out[4].category, 'news');
+  const g = out.filter((c) => c.genre).map((c) => c.genre);
+  assert.ok(g.slice(0, 20).every((x, i) => x !== g[i - 1]));
 });

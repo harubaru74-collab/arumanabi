@@ -5,7 +5,16 @@ export const CAT = {
   labor: { name: '労務ニュース', em: '🧑‍💼' }, news: { name: '日々のニュース', em: '📰' },
   english: { name: '英語', em: '💬' }, sharoshi: { name: '社労士勉強', em: '📚' },
   fitness: { name: 'フィットネス', em: '🏃‍♀️' }, ai: { name: 'AI情報', em: '🤖' },
+  flash: { name: 'ニュース', em: '⚡' },
 };
+const GENRE = {
+  nation: { name: '国内', em: '🗾' }, world: { name: '国際', em: '🌏' }, business: { name: '経済', em: '💴' },
+  tech: { name: 'テック', em: '💻' }, science: { name: '科学', em: '🔬' }, health: { name: '健康', em: '🩺' },
+  entame: { name: 'エンタメ', em: '🎬' }, sports: { name: 'スポーツ', em: '⚽' },
+};
+/** 画面に出すカテゴリ名。見出しカードはジャンル名で出す */
+export const catOf = (c) => (c.category === 'flash' && GENRE[c.genre]) || CAT[c.category];
+export const classOf = (c) => `page ${c.category}${c.category === 'flash' && GENRE[c.genre] ? ' g-' + c.genre : ''}`;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 /** 本文を { h:見出し } と { p:段落 } の並びにする */
@@ -32,10 +41,10 @@ const SPLITS = [
 export function buildFlow(card, page, n, N) {
   const flow = el('div', 'flow');
   const chips = el('div', 'chips');
-  chips.append(el('span', 'chip', `${CAT[card.category].em} ${CAT[card.category].name}`));
+  chips.append(el('span', 'chip', `${catOf(card).em} ${catOf(card).name}`));
   if (n === 0) {
     const [, m, d] = card.date.split('-');
-    chips.append(el('span', 'date', `${+m}月${+d}日`));
+    chips.append(el('span', 'date', `${+m}月${+d}日${card.time ? ' ' + card.time : ''}`));
     if (card.fix) chips.append(el('span', 'chip cont', '✏️ 訂正'));
     if (card.review) chips.append(el('span', 'chip cont', '🔁 復習'));
   }
@@ -48,7 +57,7 @@ export function buildFlow(card, page, n, N) {
   flow.append(chips);
   if (n === 0) {
     flow.append(el('h1', card.title.length > 64 ? 'xlong' : card.title.length > (card.category === 'english' ? 26 : 42) ? 'long' : '', card.title));
-    if (!page.noBox) flow.append(el('div', 'sum', card.summary));
+    if (!page.noBox && card.summary) flow.append(el('div', 'sum', card.summary));
     if (page.narrow) flow.classList.add('narrow');
   } else flow.append(el('div', 'again', card.title));
   const body = el('div', 'body');
@@ -62,7 +71,7 @@ export class Paginator {
 
   paginate(card) {
     this.host.textContent = '';
-    const sec = el('section', 'page ' + card.category), box = el('div', 'content');
+    const sec = el('section', classOf(card)), box = el('div', 'content');
     sec.append(box); this.host.append(sec);
     const H = box.clientHeight - 4;
     const pages = [];
@@ -82,14 +91,14 @@ export class Paginator {
     if (!fits()) {
       // 概要の箱が1画面に入らない小さい画面では、途中で切らずに本文として流す
       page.noBox = true;
-      flow.querySelector('.sum').remove();
-      units = [{ p: card.summary }, ...units];
+      flow.querySelector('.sum')?.remove();
+      if (card.summary) units = [{ p: card.summary }, ...units];
     }
     const rail = 176; // 右端ボタンが本文領域に重なる高さ
     const head = flow.offsetHeight;
     if (head > H - rail) {
       page.narrow = true; flow.classList.add('narrow');
-      if (!fits() && !page.noBox) { page.noBox = true; flow.querySelector('.sum').remove(); units = [{ p: card.summary }, ...units]; }
+      if (!fits() && !page.noBox) { page.noBox = true; flow.querySelector('.sum')?.remove(); if (card.summary) units = [{ p: card.summary }, ...units]; }
     }
 
     const room = () => (H - flow.offsetHeight) / H;
