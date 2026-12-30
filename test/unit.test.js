@@ -7,6 +7,7 @@ import { order, pick, flashCard, mixNews } from '../js/source.js';
 import { parseFeed, merge, cleanHeadline } from '../tools/make-headlines.mjs';
 import { problems, twin, PREFIX } from '../tools/card-rules.mjs';
 import { arabic, contains, strayNumbers } from '../tools/page-text.mjs';
+import { roll, FRIENDS } from '../js/lucky.js';
 import { sift } from '../tools/make-cards.mjs';
 
 const md = (f) => fs.readFileSync(new URL(`fixtures/${f}`, import.meta.url), 'utf8');
@@ -78,6 +79,19 @@ test('同梱カードは、決まりどおりで重ならない', () => {
       assert.equal(twin(c, p.slice(0, i), 0.95), undefined, c.id);
     });
   }
+});
+test('英文の「!」「?」の後ろのすき間は消えない', () => {
+  assert.equal(sentences('B: Not at all! Say cheese! OK').join(''), 'B: Not at all! Say cheese! OK');
+});
+test('おさんぽ仲間は、続けては出ず、15枚以内に必ず出る', () => {
+  let miss = 0, hits = 0, worst = 0; const ranks = { 1: 0, 2: 0, 3: 0 };
+  for (let i = 0; i < 40000; i++) {
+    const f = roll(miss);
+    if (f) { assert.ok(miss >= 2); hits++; ranks[f.rank]++; worst = Math.max(worst, miss + 1); miss = 0; } else miss++;
+  }
+  assert.ok(worst <= 15 && 40000 / hits > 6 && 40000 / hits < 10, `${40000 / hits}枚に1回、最長${worst}`);
+  assert.ok(ranks[1] > ranks[2] && ranks[2] > ranks[3] && ranks[3] > 0);
+  assert.equal(new Set(FRIENDS.map((f) => f.em)).size, FRIENDS.length);
 });
 test('条文の漢数字と、カードの数字を比べられる', () => {
   const t = '使用者は、労働時間が六時間を超える場合においては少くとも四十五分、百分の二十五以上、千五百円';

@@ -174,6 +174,26 @@ const PHONES = [['iPhone SE', 375, 667, 20, 0], ['iPhone 13 mini', 375, 812, 50,
   ok(!page.errors.length, 'エラーなし', page.errors);
   await ctx.close();
 
+  const fun = await open(393, 852, 59, 34);
+  const sc = () => fun.page.evaluate(() => { const c = document.querySelectorAll('.scene'); return { n: c.length, now: !!c[0]?.closest('.now'), name: c[0]?.dataset.scene, card: __app.views.feed.pages[__app.at].card.id, id: c[0]?.width }; });
+  const names = [], cardsSeen = [];
+  for (let i = 0, last; cardsSeen.length < 10 && i < 60; i++) { await fun.page.evaluate((i) => __app.go(i), i); const s = await sc(); if (s.card !== last) { names.push(s.name); cardsSeen.push(s.card); last = s.card; } if (s.n !== 1 || !s.now) names.push('ずれ'); }
+  ok(new Set(names).size === 10 && names.length === 10, '背景は今の画面に1つだけ。カードごとに変わり、10枚は重ならない', names);
+  const pix = () => fun.page.evaluate(() => { const c = document.querySelector('.scene'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 41) h = (h * 31 + d[i]) | 0; return h; });
+  const p1 = await pix(); await fun.page.waitForTimeout(400); ok(p1 !== await pix(), '背景が動いている');
+  await fun.page.evaluate(async () => { const l = await import('./js/lucky.js'); for (let i = 0; i < 3; i++) await l.turn(() => 0); });
+  ok(await fun.page.isVisible('#meet') && /🐾 1\/24/.test(await fun.page.textContent('#btn-zoo')), 'おさんぽ仲間に会えて、数が増える');
+  if (SHOT) await fun.page.screenshot({ path: `${SHOT}/meet.png` });
+  await fun.page.waitForTimeout(2800); ok(!(await fun.page.isVisible('#meet')), 'ごほうびは自動で消える');
+  await fun.page.click('#btn-zoo'); ok((await fun.page.locator('#zoo-list > div').count()) === 24 && (await fun.page.locator('#zoo-list .yet').count()) === 23, '図鑑が開く');
+  if (SHOT) await fun.page.screenshot({ path: `${SHOT}/zoo.png` });
+  await fun.page.click('#zoo .close'); await fun.page.click('#btn-import'); await fun.page.click('#btn-scene');
+  ok((await sc()).n === 0, '動く背景をオフにできる');
+  await fun.page.reload(); await fun.page.waitForFunction(() => window.__app?.views.feed.pages.length > 0);
+  ok((await sc()).n === 0 && /🐾 1\//.test(await fun.page.textContent('#btn-zoo')), '開き直しても、設定と図鑑が残る');
+  ok(!fun.page.errors.length, 'エラーなし', fun.page.errors);
+  await fun.ctx.close();
+
   const fx = await open(393, 852, 59, 34);
   await fx.page.evaluate(async () => {
     const db = await import('./js/store.js');

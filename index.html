@@ -38,6 +38,7 @@
   <div class="row info">
     <div id="notice" role="status" aria-live="polite"></div>
     <div id="count"></div>
+    <button id="btn-zoo" aria-label="おさんぽ仲間の図鑑">🐾</button>
   </div>
 </header>
 
@@ -46,6 +47,8 @@
   <button id="btn-more"><span class="ic">👀</span><span class="lb">もっと</span></button>
 </aside>
 <div class="hearts" id="hearts" aria-hidden="true"></div>
+
+<div id="meet" role="status" hidden></div>
 
 <button id="next" class="pill next"></button>
 <a id="source" class="pill source" target="_blank" rel="noopener noreferrer"></a>
@@ -62,6 +65,8 @@
   <textarea id="paste" rows="7" placeholder="ここに文章を貼り付けてね（50文字以上）"></textarea>
   <p id="paste-error" class="error" role="alert"></p>
   <button type="button" id="btn-paste" class="primary">カードにする</button>
+  <h2>✨ 見た目</h2>
+  <button type="button" id="btn-scene" class="wide" role="switch" aria-checked="true">🎬 動く背景</button>
   <h2>💾 バックアップ</h2>
   <p class="note">保存したカードと読んだ記録は、このiPhoneの中だけに入っているよ。ときどき書き出しておくと安心！</p>
   <div class="two">
@@ -69,6 +74,13 @@
     <button type="button" id="btn-restore">読み込む</button>
   </div>
   <input type="file" id="file" accept="application/json,.json" hidden>
+</dialog>
+
+<dialog id="zoo" class="sheet">
+  <form method="dialog"><button class="close" aria-label="閉じる">✕</button></form>
+  <h2>🐾 おさんぽ仲間の図鑑</h2>
+  <p class="note" id="zoo-note"></p>
+  <div id="zoo-list"></div>
 </dialog>
 
 <dialog id="install" class="sheet">

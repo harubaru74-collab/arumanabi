@@ -2,6 +2,8 @@ import * as db from './store.js';
 import * as src from './source.js';
 import { parsePaste } from './parse.js';
 import { Paginator, buildFlow, CAT, catOf, classOf } from './paginate.js';
+import * as scenes from './scenes.js';
+import * as lucky from './lucky.js';
 
 const $ = (id) => document.getElementById(id);
 const feedEl = $('feed');
@@ -138,6 +140,7 @@ function setCurrent(i) {
   for (const k of [i - 8, i - 7, i - 6, i + 7, i + 8, i + 9]) { const e = cur.pages[k]?.el; if (e) e.textContent = ''; }
   const pg = cur.pages[i], total = cur.pages.length;
   pg?.el.classList.add('now');
+  scenes.show(pg?.el, pg && baseId(pg.card));
 
   $('bar').style.width = total ? Math.min(100, ((i + 1) / total) * 100) + '%' : '0';
   $('rail').hidden = !pg;
@@ -147,7 +150,7 @@ function setCurrent(i) {
   const live = view !== 'saved';
   if (live) {
     cur.combo = Math.max(cur.combo, i - cur.startAt + 1);
-    for (const m of MILESTONES) if (pg && cur.combo >= m && !cur.celebrated.has(m)) { cur.celebrated.add(m); if (cur.combo === m) notify(`🎉 ${m}枚読んだよ！`); }
+    for (const m of MILESTONES) if (pg && cur.combo >= m && !cur.celebrated.has(m)) { cur.celebrated.add(m); if (cur.combo === m) { notify(`🎉 ${m}枚読んだよ！`); lucky.confetti(2); } }
   }
   const { combo } = cur;
   $('count').textContent = total && pg ? `${live && combo >= 3 ? `🔥${combo}　` : ''}${i + 1}/${total}枚` : '';
@@ -181,6 +184,7 @@ async function markRead(pg) {
     seen.add(key);
     stats.days[t] = (stats.days[t] || 0) + 1;
     stats.best = Math.max(stats.best, cur.combo);
+    lucky.turn();
   }
   const jobs = [db.set('read', read), db.set('stats', stats)];
   if (view === 'feed') jobs.push(db.set('pos', { date: t, id: pg.card.id, n: pg.n }));
@@ -388,7 +392,7 @@ function setupSheet() {
     } catch (e) { $('paste-error').textContent = e.message; }
   };
   $('btn-export').onclick = async () => {
-    const data = { app: 'arumanabi', version: 1, exportedAt: new Date().toISOString(), saved: [...saved.values()], read, stats };
+    const data = { app: 'arumanabi', version: 1, exportedAt: new Date().toISOString(), saved: [...saved.values()], read, stats, friends: lucky.met() };
     const name = `arumanabi-${src.today()}.json`;
     const file = new File([JSON.stringify(data)], name, { type: 'application/json' });
     if (navigator.canShare?.({ files: [file] })) {
@@ -411,7 +415,7 @@ function setupSheet() {
       add.forEach((s) => saved.set(s.id, s));
       read = { ...(d.read || {}), ...read };
       for (const [k, n] of Object.entries(d.stats?.days || {})) if (Number.isFinite(n)) stats.days[k] = Math.max(stats.days[k] || 0, n);
-      await db.set('read', read); await db.set('stats', stats);
+      await db.set('read', read); await db.set('stats', stats); await lucky.merge(d.friends);
       sheet.close(); drawSave();
       if (view === 'saved') { view = ''; switchView('saved'); }
       notify(`💾 ${add.length}枚の保存を読み込んだよ！`);
@@ -491,6 +495,7 @@ async function boot() {
   feedEl.append(stateSection('👟', 'カードを準備中だよ', 'あと少しで始まるよ✨'));
   for (const id of ['rail', 'next', 'source']) $(id).hidden = true;
   setupInput(); setupSheet();
+  await Promise.all([lucky.setup(), scenes.setup()]);
   // 英字の幅が変わるとページ分割がずれるので、フォントを待ってから測る（遅いときは待ち切る）
   const fonts = Promise.all(['500 19px', '700 20px', '800 30px'].map((f) => document.fonts.load(`${f} "M PLUS Rounded 1c"`, 'Aaあア亜。')));
   await Promise.race([fonts.catch(() => {}), new Promise((ok) => setTimeout(ok, 2500))]);
