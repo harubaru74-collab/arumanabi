@@ -34,6 +34,7 @@ function toUnits(detail) {
 const SPLITS = [
   (s) => s.split(/(?<=[。！？])(?![」』）。！？])|(?<=[」』])(?=[「『])/u), // 引用の中の文末
   (s) => s.split(/(?<=、)/u),                                              // 読点（1文が長すぎるときだけ）
+  (s) => s.split(/(?<=[\s…])|(?=[（「【“])/u),                                 // 空白やかっこ（読点のない長い見出し）
   (s) => s.match(/.{1,12}/gsu) || [s],                                     // 最後の手段
 ];
 
@@ -143,7 +144,7 @@ export class Paginator {
         if (tryPut((mark ? '↪ ' : '') + text, u, true)) return;
       }
       if (level >= SPLITS.length) { page.items.push({ p: text, u }); return; }
-      if (level === 2) console.warn('[ページ分割] 文字数で強制分割', card.id);
+      if (level === 3) console.warn('[ページ分割] 文字数で強制分割', card.id);
       if (parts.length > 1) parts.forEach((x, i) => place(x, u, level + 1, level >= 1 && i > 0));
       else place(text, u, level + 1, mark);
     };
