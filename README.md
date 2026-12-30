@@ -27,7 +27,7 @@ python3 -m http.server 8080
 ## 毎日のカード作り
 
 GitHub Actions（`.github/workflows/daily-cards.yml`）が毎晩 `tools/make-cards.mjs` を動かし、Geminiに書いてもらう。
-目安は1日に英語10、社労士6、AI5、フィットネス1。確認に落ちたカードは捨てるので、少ない日もある。
+目安は1日に英語20、社労士10、AI8、フィットネス1。確認に落ちたカードは捨てるので、少ない日もある。
 
 | 確認 | 内容 |
 | --- | --- |

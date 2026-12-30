@@ -7,7 +7,7 @@ import { law, lawUrl, mainText, pageText, contains, strayNumbers, arabic } from 
 // 文章が上手なモデルから順に使う。1日の上限に届いたり、使えなかったりしたら次へ
 const KEY = process.env.GEMINI_API_KEY, MODELS = [process.env.GEMINI_MODEL || 'gemini-3.5-flash', 'gemini-3.5-flash-lite'];
 const DRY = process.argv.includes('--dry');
-export const DAILY = { english: 10, sharoshi: 6, ai: 5, fitness: 1 };
+export const DAILY = { english: 20, sharoshi: 10, ai: 8, fitness: 1 };
 const at = (f) => new URL(`../${f}`, import.meta.url);
 const read = (f, or) => (fs.existsSync(at(f)) ? JSON.parse(fs.readFileSync(at(f))) : or);
 const write = (f, v) => fs.writeFileSync(at(f), JSON.stringify(v, null, 1) + '\n');
@@ -189,8 +189,9 @@ async function make(pack, need, have, state) {
     }
   } else {
     const topics = { english: SCENES, ai: AI_TOPICS, fitness: FIT_TOPICS }[pack];
-    for (let i = 0; i < 2 && got.length < need; i++) {
-      const n = need - got.length;
+    // 1回に10枚まで。英語は2つの場面から作ることになる
+    for (let i = 0; i < (need > 10 ? 3 : 2) && got.length < need; i++) {
+      const n = Math.min(10, need - got.length);
       const raw = await ask(PROMPT[pack](n + (n > 2 ? 2 : 1), pickFrom(topics, dayNo + i * 5), [...have, ...got]), listOf(CARD));
       got.push(...await sift(pack, raw, [...have, ...got]));
     }
