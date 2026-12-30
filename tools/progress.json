@@ -1,15 +1,17 @@
 {
  "days": {
   "2026-12-31": {
-   "english": 10,
-   "sharoshi": 6,
-   "ai": 5,
+   "english": 20,
+   "sharoshi": 10,
+   "ai": 8,
    "fitness": 1
   }
  },
  "used": [
   "https://www.check-roudou.mhlw.go.jp/study/roudousya_tayou_senmon.html",
   "https://laws.e-gov.go.jp/law/322AC0000000050#Mp-At_9",
-  "https://www.check-roudou.mhlw.go.jp/qa/roudousya/sonota/q8.html"
+  "https://www.check-roudou.mhlw.go.jp/qa/roudousya/sonota/q8.html",
+  "https://www.check-roudou.mhlw.go.jp/qa/roudousya/kaiko/q12.html",
+  "https://laws.e-gov.go.jp/law/322AC0000000050#Mp-At_8_2"
  ]
 }
