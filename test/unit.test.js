@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { parseMarkdown, parsePaste, resolveSource, fingerprint, isDuplicate, sentences, cleanTitle, makeCard } from '../js/parse.js';
 import { toCasual, politeLeft } from '../js/tone.js';
-import { order } from '../js/source.js';
+import { order, pick } from '../js/source.js';
 
 const md = (f) => fs.readFileSync(new URL(`fixtures/${f}`, import.meta.url), 'utf8');
 const pack = (n) => JSON.parse(fs.readFileSync(new URL(`../data/${n}.json`, import.meta.url)));
@@ -83,4 +83,27 @@ test('同梱カードはタメ口で、IDが重ならない', () => {
       if (n === 'sharoshi') assert.ok(c.sourceUrl && c.evidence.length, c.title);
     }
   }
+});
+test('同梱カードは決まった形で、見出しが重ならない', () => {
+  const max = { english: 420, fitness: 240, sharoshi: 520 }, pre = { english: 'en', fitness: 'fit', sharoshi: 'sr' };
+  for (const n of Object.keys(max)) {
+    const p = pack(n);
+    assert.equal(new Set(p.map((c) => c.title.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''))).size, p.length, n);
+    p.forEach((c, i) => {
+      assert.equal(c.id, `${pre[n]}-${String(i + 1).padStart(3, '0')}`);
+      assert.ok(c.title && c.summary && c.detail && c.detail.length <= max[n], `${c.id} ${c.detail?.length}字`);
+      if (n === 'sharoshi') assert.match(new URL(c.sourceUrl).hostname, /\.(go\.jp|or\.jp)$/, c.id);
+    });
+  }
+});
+test('ひと回りしたあとに足したカードは、復習より先に新作で出る', () => {
+  const l = (n) => Array.from({ length: n }, (_, i) => ({ id: 'c' + (i + 1) }));
+  const show = (r) => r.out.map((o) => o.card.id + (o.round ? '#' + o.round : '')).join();
+  let r = pick(l(3), { at: 0, round: 0, seen: [] }, 2);
+  assert.equal(show(r), 'c1,c2');
+  r = pick(l(3), r.st, 2); assert.equal(show(r), 'c3,c1#1');
+  r = pick(l(5), r.st, 3); assert.equal(show(r), 'c4,c5,c2#1');
+  r = pick(l(5), r.st, 4); assert.equal(show(r), 'c3#1,c4#1,c5#1,c1#2');
+  // 以前の形の記録（round 0 で最後まで配り終えたところ）からも、復習に入れる
+  assert.equal(show(pick(l(3), { at: 3, round: 0, seen: ['c1', 'c2', 'c3'] }, 1)), 'c1#1');
 });

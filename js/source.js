@@ -80,7 +80,7 @@ async function loadPack(name) {
   if (!packs[name]) {
     const r = await fetch(`data/${name}.json`);
     if (!r.ok) throw new Error('pack ' + r.status);
-    // 並びは毎回同じ順。カードを後から足しても、配った分の進み具合がずれないよう id の順で区切って混ぜる
+    // 並びは毎回同じ順。カードを後から足しても、前の並びが大きく変わらないよう12枚ずつ区切って混ぜる
     const list = await r.json();
     const out = [];
     for (let i = 0; i < list.length; i += 12) out.push(...list.slice(i, i + 12).sort((a, b) => hash(a.id + 'mix') - hash(b.id + 'mix')));
@@ -89,22 +89,35 @@ async function loadPack(name) {
   return packs[name];
 }
 
-/** 同梱カードを n 枚配る。ひと回りしたら「復習」としてもう一度出す */
+/**
+ * 次に配る n 枚を選ぶ。まだ見ていないカードが先、なくなったら「復習」でひと回り。
+ * あとから足したカードも、復習の途中で新作として先に出る。
+ */
+export function pick(list, st, n) {
+  const seen = new Set(st.seen);
+  const out = list.filter((c) => !seen.has(c.id)).slice(0, n).map((card) => ({ card, round: 0 }));
+  out.forEach((o) => seen.add(o.card.id));
+  let { at, round } = st;
+  for (let left = Math.min(n, list.length) - out.length; left > 0; left--) {
+    if (!round || at >= list.length) { at = 0; round++; }
+    out.push({ card: list[at++], round });
+  }
+  return { out, st: { at, round, seen: [...seen] } };
+}
+
 export async function deal(name, n) {
   const list = await loadPack(name);
   const st = (await db.get('dealt:' + name)) || { at: 0, round: 0 };
-  const out = [];
-  for (let i = 0; i < Math.min(n, list.length); i++) {
-    if (st.at >= list.length) { st.at = 0; st.round++; }
-    const { evidence, ...c } = list[st.at++];
-    out.push({
-      sourceName: null, sourceUrl: null, ...c,
-      sourceKind: c.sourceUrl ? 'article' : null,
-      id: st.round ? `${c.id}#${st.round}` : c.id, baseId: c.id, review: st.round > 0,
-      category: name, date: today(), createdAt: new Date().toISOString(),
-    });
-  }
-  await db.set('dealt:' + name, st);
+  // 以前の記録には seen が無いので、端末にあるカードから復元する
+  st.seen ||= allCards().filter((c) => c.category === name && c.baseId).map((c) => c.baseId);
+  const next = pick(list, st, n);
+  const out = next.out.map(({ card: { evidence, ...c }, round }) => ({
+    sourceName: null, sourceUrl: null, ...c,
+    sourceKind: c.sourceUrl ? 'article' : null,
+    id: round ? `${c.id}#${round}` : c.id, baseId: c.id, review: round > 0,
+    category: name, date: today(), createdAt: new Date().toISOString(),
+  }));
+  await db.set('dealt:' + name, next.st);
   return add(out, false);
 }
 export async function dealAll(counts) {
