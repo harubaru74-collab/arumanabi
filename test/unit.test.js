@@ -4,6 +4,9 @@ import fs from 'node:fs';
 import { parseMarkdown, parsePaste, resolveSource, fingerprint, isDuplicate, sentences, cleanTitle, makeCard } from '../js/parse.js';
 import { toCasual, politeLeft } from '../js/tone.js';
 import { order, pick } from '../js/source.js';
+import { problems, twin, PREFIX } from '../tools/card-rules.mjs';
+import { arabic, contains, strayNumbers } from '../tools/page-text.mjs';
+import { sift } from '../tools/make-cards.mjs';
 
 const md = (f) => fs.readFileSync(new URL(`fixtures/${f}`, import.meta.url), 'utf8');
 const pack = (n) => JSON.parse(fs.readFileSync(new URL(`../data/${n}.json`, import.meta.url)));
@@ -65,36 +68,33 @@ test('並びは同じ日なら変わらず、翌日は変わる', () => {
   assert.equal(ids('2026-12-30'), order([...list].reverse(), '2026-12-30').map((c) => c.id).join());
   assert.notEqual(ids('2026-12-30'), ids('2026-12-31'));
 });
-test('英語カードの例文は、見出しと別の会話になっている', () => {
-  const n = (s) => s.toLowerCase().replace(/[^a-z' ]/g, '').trim();
-  for (const c of pack('english')) {
-    const talk = c.detail.split('## コツ')[0];
-    assert.ok(!n(talk).includes(n(c.title)), c.title);
-    assert.match(talk, /^A: .+$/m); assert.match(talk, /^B: .+$/m);
-  }
-});
-test('同梱カードはタメ口で、IDが重ならない', () => {
-  for (const n of ['english', 'fitness', 'sharoshi']) {
+test('同梱カードは、決まりどおりで重ならない', () => {
+  for (const n of Object.keys(PREFIX)) {
     const p = pack(n);
-    assert.equal(new Set(p.map((c) => c.id)).size, p.length);
-    for (const c of p) {
-      const t = (c.summary + '\n' + c.detail).replace(/^（.*）$/gm, '');
-      assert.deepEqual(politeLeft(t), [], c.title);
-      if (n === 'sharoshi') assert.ok(c.sourceUrl && c.evidence.length, c.title);
-    }
-  }
-});
-test('同梱カードは決まった形で、見出しが重ならない', () => {
-  const max = { english: 420, fitness: 240, sharoshi: 520 }, pre = { english: 'en', fitness: 'fit', sharoshi: 'sr' };
-  for (const n of Object.keys(max)) {
-    const p = pack(n);
-    assert.equal(new Set(p.map((c) => c.title.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''))).size, p.length, n);
     p.forEach((c, i) => {
-      assert.equal(c.id, `${pre[n]}-${String(i + 1).padStart(3, '0')}`);
-      assert.ok(c.title && c.summary && c.detail && c.detail.length <= max[n], `${c.id} ${c.detail?.length}字`);
-      if (n === 'sharoshi') assert.match(new URL(c.sourceUrl).hostname, /\.(go\.jp|or\.jp)$/, c.id);
+      assert.equal(c.id, `${PREFIX[n]}-${String(i + 1).padStart(3, '0')}`);
+      assert.deepEqual(problems(n, c), [], c.id);
+      assert.equal(twin(c, p.slice(0, i), 0.95), undefined, c.id);
     });
   }
+});
+test('条文の漢数字と、カードの数字を比べられる', () => {
+  const t = '使用者は、労働時間が六時間を超える場合においては少くとも四十五分、百分の二十五以上、千五百円';
+  assert.equal(arabic('百分の二十五 千五百 二〇二六'), '100分の25 1500 2026');
+  assert.ok(contains(t, '6時間を超える場合'));
+  assert.deepEqual(strayNumbers(t, '6時間を超えたら45分。1,500円で100分の25'), []);
+  assert.deepEqual(strayNumbers(t, '8時間なら5分'), ['8', '5']);
+});
+test('Geminiのカードは、間違い・重複・敬語・根拠なしを落とす', async () => {
+  const src = { name: '労働基準法 第三十四条', url: 'https://laws.e-gov.go.jp/law/322AC0000000049#Mp-At_34', full: '使用者は、労働時間が六時間を超える場合においては少くとも四十五分、八時間を超える場合においては少くとも一時間の休憩時間を労働時間の途中に与えなければならない。', text: '' };
+  const good = { title: '休憩は6時間を超えたら45分', summary: '8時間を超えたら、1時間必要だよ。', detail: '## 覚えるポイント\\n・6時間を超えたら45分\\n・8時間を超えたら1時間\\n\\n## ひっかけ注意\\n休憩は、労働時間の途中に与えるよ。', evidence: ['六時間を超える場合', '労働時間の途中に与えなければならない'] };
+  const raw = [good, { ...good, title: '休憩は10分でもいい', summary: '10分だよ。' }, { ...good, title: '根拠を作ったカード', evidence: ['休憩は不要とする', '労働時間の途中'] }, { ...good, title: '敬語のカードはだめ', summary: '1時間必要です。' }, good, { ...good, title: '校閲で落ちるカード' }, null, {}];
+  const log = console.log; console.log = () => {};
+  const out = await sift('sharoshi', raw.filter(Boolean), [], src, async () => [{ i: 0, ok: true }, { i: 1, ok: false, reason: '' }]);
+  console.log = log;
+  assert.deepEqual(out.map((c) => c.title), ['休憩は6時間を超えたら45分']);
+  assert.equal(out[0].sourceName, src.name);
+  assert.match(out[0].detail, /\n\n## ひっかけ注意\n/);
 });
 test('ひと回りしたあとに足したカードは、復習より先に新作で出る', () => {
   const l = (n) => Array.from({ length: n }, (_, i) => ({ id: 'c' + (i + 1) }));

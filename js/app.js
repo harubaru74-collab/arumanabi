@@ -8,7 +8,7 @@ const feedEl = $('feed');
 const pager = new Paginator($('measure'));
 const MAX_FIRST = 150, NEAR_END = 8, MAX_AUTO = 8;
 const MILESTONES = [10, 25, 50, 100, 150, 200, 300];
-const DAILY = { english: 4, sharoshi: 3, fitness: 1 }, EXTRA = { english: 2, sharoshi: 2, fitness: 1 }, AUTO = { english: 1, sharoshi: 1, fitness: 0 };
+const DAILY = { english: 8, sharoshi: 5, ai: 3, fitness: 1 }, EXTRA = { english: 3, sharoshi: 2, ai: 1 }, AUTO = { english: 1, sharoshi: 1, ai: 1 };
 
 const saved = new Map();      // id → { id, at, card }
 let read = {};                // id → 最初に読んだ日
@@ -284,8 +284,9 @@ function more() {
   label(true);
   queue(async () => {
     try {
-      let got = CAT[cat] && ['english', 'sharoshi', 'fitness'].includes(cat) ? await src.deal(cat, 4)
-        : await src.fetchArchive(cat === 'labor' ? 'labor' : 'news', cat === 'ai' ? 2 : 1, (c) => c.category === cat);
+      const got = src.PACKS.includes(cat) ? await src.deal(cat, cat === 'ai' ? 3 : 4) : await src.fetchArchive(cat === 'labor' ? 'labor' : 'news', 1);
+      // AIは、基本のカードにニュースも1日分添える
+      if (cat === 'ai') got.push(...await src.fetchArchive('news', 1, (c) => c.category === 'ai').catch(() => []));
       const same = got.filter((c) => c.category === cat), rest = got.filter((c) => c.category !== cat);
       // 待っている間に次へ進んでいても、そのとき見ているカードの直後に入れる
       insertAt(same, afterCurrent());
@@ -415,7 +416,7 @@ async function wake() {
   if (updatedAt && Date.now() - updatedAt < 30 * 60e3 && dealtDay === src.today()) return;
   queue(async () => {
     const newDay = dealtDay !== src.today();
-    const r = await stock(newDay ? DAILY : { english: 0, sharoshi: 0, fitness: 0 });
+    const r = await stock(newDay ? DAILY : {});
     dealtDay = src.today(); await db.set('dealtDay', dealtDay);
     const n = insertAt(src.order(r.fresh), afterCurrent());
     if (n) notify(`新しいカードが${n}枚届いたよ！次から続くよ⬇️`);

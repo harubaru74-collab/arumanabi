@@ -1,0 +1,770 @@
+{
+ "laws": [
+  {
+   "name": "労働基準法",
+   "id": "322AC0000000049"
+  },
+  {
+   "name": "労働安全衛生法",
+   "id": "347AC0000000057"
+  },
+  {
+   "name": "労働者災害補償保険法",
+   "id": "322AC0000000050"
+  },
+  {
+   "name": "雇用保険法",
+   "id": "349AC0000000116"
+  },
+  {
+   "name": "労働保険徴収法",
+   "id": "344AC0000000084"
+  },
+  {
+   "name": "健康保険法",
+   "id": "211AC0000000070"
+  },
+  {
+   "name": "国民年金法",
+   "id": "334AC0000000141"
+  },
+  {
+   "name": "厚生年金保険法",
+   "id": "329AC0000000115"
+  },
+  {
+   "name": "労働契約法",
+   "id": "419AC0000000128"
+  },
+  {
+   "name": "最低賃金法",
+   "id": "334AC0000000137"
+  },
+  {
+   "name": "育児・介護休業法",
+   "id": "403AC0000000076"
+  },
+  {
+   "name": "介護保険法",
+   "id": "409AC0000000123"
+  },
+  {
+   "name": "国民健康保険法",
+   "id": "333AC0000000192"
+  },
+  {
+   "name": "高齢者医療確保法",
+   "id": "357AC0000000080"
+  },
+  {
+   "name": "労働組合法",
+   "id": "324AC0000000174"
+  }
+ ],
+ "pages": [
+  {
+   "name": "日本年金機構「公的年金制度の種類と加入する制度」",
+   "url": "https://www.nenkin.go.jp/service/seidozenpan/20140710.html"
+  },
+  {
+   "name": "日本年金機構「厚生年金に加入する方の被扶養配偶者（国民年金第3号被保険者）になったとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/kokunen/kanyu/sango.html"
+  },
+  {
+   "name": "日本年金機構「任意加入するとき（やめるとき）」",
+   "url": "https://www.nenkin.go.jp/shinsei/kokunen/kanyu/ninikanyu.html"
+  },
+  {
+   "name": "日本年金機構「定額保険料に上乗せして付加保険料を納付したいとき（納付をやめたいとき）」",
+   "url": "https://www.nenkin.go.jp/shinsei/kokunen/nofu/fukahokenryo.html"
+  },
+  {
+   "name": "日本年金機構「免除・納付猶予や学生納付特例の承認を受けた期間の国民年金保険料を後から納付（追納）するとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/kokunen/nofu/tsuino.html"
+  },
+  {
+   "name": "日本年金機構「国民年金保険料の免除を受けるとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/kokunen/menjoyuyo/menjo.html"
+  },
+  {
+   "name": "日本年金機構「国民年金保険料の納付猶予を受けるとき（学生の方）」",
+   "url": "https://www.nenkin.go.jp/shinsei/kokunen/menjoyuyo/gakusei.html"
+  },
+  {
+   "name": "日本年金機構「国民年金第1号被保険者が出産を予定している（出産をした）とき」",
+   "url": "https://www.nenkin.go.jp/shinsei/kokunen/menjoyuyo/sanzensango.html"
+  },
+  {
+   "name": "日本年金機構「法定免除に該当したとき（生活保護の生活扶助や障害基礎年金または被用者年金の障害年金（2級以上）を受けたとき）」",
+   "url": "https://www.nenkin.go.jp/shinsei/kokunen/menjoyuyo/hoteimenjo.html"
+  },
+  {
+   "name": "日本年金機構「全額免除または納付猶予が承認されており、翌年度の継続審査を希望している方で、婚姻関係に変更があったとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/kokunen/menjoyuyo/koninhenko.html"
+  },
+  {
+   "name": "日本年金機構「国民年金第1号被保険者が1歳までの子を養育しているとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/kokunen/menjoyuyo/ikujimenjo.html"
+  },
+  {
+   "name": "日本年金機構「合算対象期間」",
+   "url": "https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/jukyu-yoken/20140421-05.html"
+  },
+  {
+   "name": "日本年金機構「特別支給の老齢厚生年金」",
+   "url": "https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/jukyu-yoken/20140421-02.html"
+  },
+  {
+   "name": "日本年金機構「老齢厚生年金の受給要件・支給開始時期・年金額」",
+   "url": "https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/jukyu-yoken/20140421-01.html"
+  },
+  {
+   "name": "日本年金機構「在職老齢年金の計算方法」",
+   "url": "https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/zaishoku/20150401-01.html"
+  },
+  {
+   "name": "日本年金機構「短時間労働者に対する健康保険・厚生年金保険の適用の拡大」",
+   "url": "https://www.nenkin.go.jp/service/kounen/tekiyo/jigyosho/tanjikan.html"
+  },
+  {
+   "name": "日本年金機構「年金額の計算に用いる数値」",
+   "url": "https://www.nenkin.go.jp/service/jukyu/seido/kyotsu/nenkingaku/20150401-01.html"
+  },
+  {
+   "name": "日本年金機構「特定適用事業所該当・不該当の手続き」",
+   "url": "https://www.nenkin.go.jp/service/kounen/tekiyo/jigyosho/tokuteitekiyou.html"
+  },
+  {
+   "name": "日本年金機構「任意特定適用事業所申し出・取消申し出の手続き」",
+   "url": "https://www.nenkin.go.jp/service/kounen/tekiyo/jigyosho/ninnitokuteitekiyo.html"
+  },
+  {
+   "name": "日本年金機構「老齢基礎年金の受給要件・支給開始時期・年金額」",
+   "url": "https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/jukyu-yoken/20150401-02.html"
+  },
+  {
+   "name": "日本年金機構「離婚時に年金分割をするとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/kyotsu/20181011-05.html"
+  },
+  {
+   "name": "日本年金機構「従業員を採用したとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/hihokensha/20140718.html"
+  },
+  {
+   "name": "日本年金機構「従業員が退職、死亡したとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/hihokensha/20140722.html"
+  },
+  {
+   "name": "日本年金機構「家族を被扶養者にするとき、家族を被扶養者から外すとき、被扶養者の届出事項に変更があったとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/hihokensha/20141224.html"
+  },
+  {
+   "name": "日本年金機構「被保険者が複数の適用事業所に使用されることになったとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/hihokensha/20140820-03.html"
+  },
+  {
+   "name": "日本年金機構「従業員が70歳になったとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/hihokensha/20140218.html"
+  },
+  {
+   "name": "日本年金機構「70歳以上の従業員が複数の適用事業所に使用されることになったとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/hihokensha/20120314.html"
+  },
+  {
+   "name": "日本年金機構「70歳以上の方が厚生年金保険に加入（高齢任意加入）するとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/hihokensha/20200912.html"
+  },
+  {
+   "name": "日本年金機構「60歳以上の方を、退職後1日の間もなく再雇用したとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/hihokensha/keizokusaikoyou.html"
+  },
+  {
+   "name": "日本年金機構「在職中に働き方が変わったことに伴う被保険者区分の変更手続き（通常の労働者・短時間労働者・特定減額特例対象者）」",
+   "url": "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/kankeitodoke/tanjikan.html"
+  },
+  {
+   "name": "日本年金機構「算定基礎届（定時決定のため、4月～6月の報酬月額の届出を行うとき）」",
+   "url": "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/hoshu/20141225.html"
+  },
+  {
+   "name": "日本年金機構「算定基礎届（定時決定のため、4月～6月の報酬月額の届出を行う際、年間報酬の平均で算定するとき）」",
+   "url": "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/hoshu/20141002.html"
+  },
+  {
+   "name": "日本年金機構「月額変更届（報酬額に大幅な変動があり、随時改定に該当するとき）」",
+   "url": "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/hoshu/20141224.html"
+  },
+  {
+   "name": "日本年金機構「月額変更届（随時改定の際、年間報酬の平均で算定するとき）」",
+   "url": "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/hoshu/20180910.html"
+  },
+  {
+   "name": "日本年金機構「月額変更届（特例措置による改定）（療養、育児または介護と仕事の両立によって報酬が急減したとき、または特例措置後、報酬が上」",
+   "url": "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/hoshu/ryouyoukaitei.html"
+  },
+  {
+   "name": "日本年金機構「賞与を支給したとき、賞与支払予定月に賞与が不支給のとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/shoyo/20140821.html"
+  },
+  {
+   "name": "日本年金機構「年間の標準賞与額の累計額が573万円を超えたとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/shoyo/20120314-01.html"
+  },
+  {
+   "name": "日本年金機構「産前産後休業を取得し、保険料の免除を受けようとするとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/menjo/20140326-01.html"
+  },
+  {
+   "name": "日本年金機構「産前産後休業終了後に受け取る報酬に変動があったとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/menjo/20140327-01.html"
+  },
+  {
+   "name": "日本年金機構「産前産後休業中の保険料免除を受けている被保険者の産前産後休業期間が変更・終了となったとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/menjo/20140327-02.html"
+  },
+  {
+   "name": "日本年金機構「育児休業等を取得し、保険料の免除を受けようとするとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/menjo/20140403-01.html"
+  },
+  {
+   "name": "日本年金機構「育児休業等終了後に受け取る報酬に変動があったとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/menjo/20140626-01.html"
+  },
+  {
+   "name": "日本年金機構「育児休業等終了予定日前に育児休業等を終了したとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/menjo/20140403-02.html"
+  },
+  {
+   "name": "日本年金機構「養育期間の従前標準報酬月額のみなし措置を受けようとするとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/menjo/20141203.html"
+  },
+  {
+   "name": "日本年金機構「養育期間が終了したとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/menjo/20140403-03.html"
+  },
+  {
+   "name": "日本年金機構「2つ以上の年金を受ける権利ができたとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/kyotsu/20150507.html"
+  },
+  {
+   "name": "日本年金機構「亡くなった方の未支給年金を受け取れるとき（年金を受けている方が亡くなったとき）」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/kyotsu/20140731-02.html"
+  },
+  {
+   "name": "日本年金機構「年金をこれから受け取る方（60ー65歳）の住所や氏名に変更があったとき・亡くなったとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/rourei/20181011.html"
+  },
+  {
+   "name": "日本年金機構「初めて老齢年金を請求するとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/rourei/2018030501.html"
+  },
+  {
+   "name": "日本年金機構「特別支給の老齢厚生年金を受けている方が65歳になったとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/rourei/20140421-10.html"
+  },
+  {
+   "name": "日本年金機構「老齢基礎年金を受けている方が老齢厚生年金を受けられるようになったとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/rourei/20140421-09.html"
+  },
+  {
+   "name": "日本年金機構「65歳前に年金を繰り上げて受け取りたいとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/rourei/kuriageseikyusho.html"
+  },
+  {
+   "name": "日本年金機構「66歳以後に年金の請求（繰下げ請求または65歳にさかのぼって請求）をするとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/rourei/20140421-08.html"
+  },
+  {
+   "name": "日本年金機構「失業保険・高年齢雇用継続給付を受けるとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/rourei/20140808.html"
+  },
+  {
+   "name": "日本年金機構「老齢年金を受けている方の配偶者が公的年金等を受けるとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/rourei/20140421-04.html"
+  },
+  {
+   "name": "日本年金機構「老齢年金を受けている方の配偶者が公的年金等を受けられなくなったとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/rourei/20140421-05.html"
+  },
+  {
+   "name": "日本年金機構「老齢基礎年金の振替加算を受けるとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/rourei/20150507.html"
+  },
+  {
+   "name": "日本年金機構「老齢基礎年金を受けている方が、公的年金制度等から老齢・退職の年金を受けるようになったとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/rourei/20140421-03.html"
+  },
+  {
+   "name": "日本年金機構「老齢基礎年金を受けている方が、公的年金制度等から障害の年金を受けるようになったとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/rourei/20140421-11.html"
+  },
+  {
+   "name": "日本年金機構「老齢基礎年金を受けている方が、公的年金制度等から障害の年金を受けられなくなったとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/rourei/20140421-22.html"
+  },
+  {
+   "name": "日本年金機構「老齢厚生年金受給者に加給年金額がつくとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/rourei/20140421-23.html"
+  },
+  {
+   "name": "日本年金機構「老齢厚生年金受給者に加給年金額がつくとき（送付された生計維持申立書をなくしたとき）」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/rourei/2018110701.html"
+  },
+  {
+   "name": "日本年金機構「受給権発生時に胎児だった子が生まれたとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/rourei/20140421-07.html"
+  },
+  {
+   "name": "日本年金機構「特別支給の老齢厚生年金（報酬比例部分）を受け取っている方が、定額部分の支給開始年齢到達前に障害の状態になったとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/rourei/2018110702.html"
+  },
+  {
+   "name": "日本年金機構「障害者特例により定額部分を受け取っている方の障害の状態が軽くなったとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/rourei/2018110703.html"
+  },
+  {
+   "name": "日本年金機構「遺族基礎年金を請求するとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/izoku/20180305.html"
+  },
+  {
+   "name": "日本年金機構「遺族厚生年金を請求するとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/izoku/izoku-kosei.html"
+  },
+  {
+   "name": "日本年金機構「亡くなった当時、胎児であった子が生まれたとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/izoku/20140421-01.html"
+  },
+  {
+   "name": "日本年金機構「遺族年金を支給停止されていた方が年金を受けられるようになったとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/izoku/20140421-21.html"
+  },
+  {
+   "name": "日本年金機構「遺族年金を受けている方の所在が1年以上不明のとき・所在が判明したとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/izoku/20140421-02.html"
+  },
+  {
+   "name": "日本年金機構「遺族基礎・遺族厚生年金の受給権のある子などが障害の状態となったとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/izoku/20140421-04.html"
+  },
+  {
+   "name": "日本年金機構「遺族年金を受けている方が結婚や養子縁組などをしたとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/izoku/20140421-10.html"
+  },
+  {
+   "name": "日本年金機構「決定替遺族基礎年金または寡婦年金受給権者が年金を受けられるようになったとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/izoku/20140421-09.html"
+  },
+  {
+   "name": "日本年金機構「決定替遺族基礎年金または寡婦年金受給権者が年金を受けられなくなったとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/izoku/20140421-08.html"
+  },
+  {
+   "name": "日本年金機構「脱退一時金に関する手続きをおこなうとき」",
+   "url": "https://www.nenkin.go.jp/shinsei/jukyu/sonota-kyufu/20150406.html"
+  },
+  {
+   "name": "協会けんぽ「傷病手当金」",
+   "url": "https://www.kyoukaikenpo.or.jp/benefit/injury_and_sickness_allowance/"
+  },
+  {
+   "name": "協会けんぽ「海外療養費」",
+   "url": "https://www.kyoukaikenpo.or.jp/benefit/overseas_medical_expenses/"
+  },
+  {
+   "name": "協会けんぽ「埋葬料・埋葬費」",
+   "url": "https://www.kyoukaikenpo.or.jp/benefit/burial_charges/"
+  },
+  {
+   "name": "協会けんぽ「第三者行為による傷病届」",
+   "url": "https://www.kyoukaikenpo.or.jp/benefit/accident/"
+  },
+  {
+   "name": "協会けんぽ「任意継続」",
+   "url": "https://www.kyoukaikenpo.or.jp/benefit/voluntary_continuation/"
+  },
+  {
+   "name": "協会けんぽ「出産手当金」",
+   "url": "https://www.kyoukaikenpo.or.jp/benefit/childbirth/001/"
+  },
+  {
+   "name": "協会けんぽ「高額療養費」",
+   "url": "https://www.kyoukaikenpo.or.jp/benefit/high_cost_medical_expenses/002/"
+  },
+  {
+   "name": "協会けんぽ「医療費の立替」",
+   "url": "https://www.kyoukaikenpo.or.jp/benefit/medical_expenses/001/"
+  },
+  {
+   "name": "協会けんぽ「治療用装具・治療用眼鏡等」",
+   "url": "https://www.kyoukaikenpo.or.jp/benefit/medical_expenses/002/"
+  },
+  {
+   "name": "厚生労働省「アルバイトの深夜割増について、22時以降はどうなりますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/chingin/q5.html"
+  },
+  {
+   "name": "厚生労働省「年次有給休暇をとる条件は？パート労働者でももらえますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/yukyu/q1.html"
+  },
+  {
+   "name": "厚生労働省「アルバイトで10時間休憩なし！問題ないですか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/roudoujikan/q1.html"
+  },
+  {
+   "name": "厚生労働省「高度プロフェッショナル制度：多様で柔軟な働き方」",
+   "url": "https://www.check-roudou.mhlw.go.jp/study/roudousya_tayou_professional.html"
+  },
+  {
+   "name": "厚生労働省「労災事故を理由に解雇するのは許されますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/kaiko/q12.html"
+  },
+  {
+   "name": "厚生労働省「正社員とパートの賃金格差について説明を求めることができますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/parttime/q1.html"
+  },
+  {
+   "name": "厚生労働省「労基法は、働く人みんなに適用されるのですか。」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/zenpan/q1.html"
+  },
+  {
+   "name": "厚生労働省「労基法に違反する内容の契約を結んだ場合の効力は？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/zenpan/q2.html"
+  },
+  {
+   "name": "厚生労働省「労働基準監督官は、どのように会社を監督しているのでしょうか。」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/zenpan/q3.html"
+  },
+  {
+   "name": "厚生労働省「採用時にはどのような労働条件が明示されるのでしょうか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/koyou/q1.html"
+  },
+  {
+   "name": "厚生労働省「就職面接の際の、プライベートな質問は不適切では？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/koyou/q3.html"
+  },
+  {
+   "name": "厚生労働省「採用の内定・内々定について、取消や辞退する場合の注意点」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/koyou/q4.html"
+  },
+  {
+   "name": "厚生労働省「求人票や求人広告に記載された条件が、実際の条件と違った場合の対処法」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/koyou/q5.html"
+  },
+  {
+   "name": "厚生労働省「長期契約を結んだものの、途中で退職した場合には損害賠償請求されますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/koyou/q7.html"
+  },
+  {
+   "name": "厚生労働省「面接での虚偽回答は、内定取消の理由になりますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/koyou/q8.html"
+  },
+  {
+   "name": "厚生労働省「雇用契約で、勤務地限定の条件をつけることは可能ですか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/koyou/q10.html"
+  },
+  {
+   "name": "厚生労働省「有期雇用契約の更新の際、契約更新の見込みを明らかにしてもらうことは可能？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/koyou/q11.html"
+  },
+  {
+   "name": "厚生労働省「不良品を出すごとに賠償金を賃金控除することは、労基法上許されますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/koyou/q6.html"
+  },
+  {
+   "name": "厚生労働省「労働時間の基本的ルールを教えて下さい。」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/roudoujikan/q4.html"
+  },
+  {
+   "name": "厚生労働省「労働時間の適正な把握方法について教えて下さい。」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/roudoujikan/q5.html"
+  },
+  {
+   "name": "厚生労働省「トラック運転業務での長期の待機時間は、労働時間になりますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/roudoujikan/q6.html"
+  },
+  {
+   "name": "厚生労働省「専門業務型裁量労働制の同意拒否や撤回で不利益が生じますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/roudoujikan/q9.html"
+  },
+  {
+   "name": "厚生労働省「外勤業務後の内勤業務も事業場外みなし労働が適用されますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/roudoujikan/q10.html"
+  },
+  {
+   "name": "厚生労働省「時間外労働の上限規制が適用除外とされている研究開発業務の具体的な範囲とは？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/roudoujikan/q2.html"
+  },
+  {
+   "name": "厚生労働省「清算期間１か月超のフレックスタイム制、時間外労働の限度時間適用方法は？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/roudoujikan/q3.html"
+  },
+  {
+   "name": "厚生労働省「週休2日制ですが、土日の手当に差があります。問題はない？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/roudoujikan/q7.html"
+  },
+  {
+   "name": "厚生労働省「振替休日の仕組みとは？休日手当がつかないのは、問題ないですか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/roudoujikan/q8.html"
+  },
+  {
+   "name": "厚生労働省「年次有給休暇をとると査定でマイナス評価にされるのは、問題でしょうか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/yukyu/q2.html"
+  },
+  {
+   "name": "厚生労働省「年次有給休暇を時間単位でとるには、どうすればよいのでしょうか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/yukyu/q3.html"
+  },
+  {
+   "name": "厚生労働省「使用者に年休5日付与義務が課せられました。留意点は？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/yukyu/q4.html"
+  },
+  {
+   "name": "厚生労働省「年休取得管理簿を作成・保管することを義務化。留意点は？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/yukyu/q5.html"
+  },
+  {
+   "name": "厚生労働省「年次有給休暇権の時効は？有給はいつまで権利行使が可能でしょうか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/yukyu/q6.html"
+  },
+  {
+   "name": "厚生労働省「給与の現物支給は、労基法上、問題はないのでしょうか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/chingin/q1.html"
+  },
+  {
+   "name": "厚生労働省「突然の給与カット通告は、労基法に違反しますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/chingin/q2.html"
+  },
+  {
+   "name": "厚生労働省「残業、早出や休日出勤による割増賃金のチェック方法を教えてください。」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/chingin/q3.html"
+  },
+  {
+   "name": "厚生労働省「年俸制の場合には、何時間残業しても割増賃金はもらえないのですか。」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/chingin/q4.html"
+  },
+  {
+   "name": "厚生労働省「会社都合で休みをとらされましたが、給料なしは労基法上ありですか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/chingin/q6.html"
+  },
+  {
+   "name": "厚生労働省「賃金の額や支払方法などは、労基法等で規制がありますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/chingin/q7.html"
+  },
+  {
+   "name": "厚生労働省「賃金制度改革：年功序列vs能力評価 長所短所を教えてください。」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/chingin/q8.html"
+  },
+  {
+   "name": "厚生労働省「賃金請求権の消滅時効は、どのように変更されたのでしょうか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/chingin/q9.html"
+  },
+  {
+   "name": "厚生労働省「給料の差し押さえとは、実際どうなるのでしょうか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/chingin/q10.html"
+  },
+  {
+   "name": "厚生労働省「基本給に含めた割増賃金って何？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/chingin/q11.html"
+  },
+  {
+   "name": "厚生労働省「賃金のデジタル払いが可能になったが、その手続きは？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/chingin/q12.html"
+  },
+  {
+   "name": "厚生労働省「社長から突然解雇を告げられました。労働基準法上問題はない？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/kaiko/q1.html"
+  },
+  {
+   "name": "厚生労働省「即時解雇OK？解雇予告や予告手当の不要な場合はありますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/kaiko/q2.html"
+  },
+  {
+   "name": "厚生労働省「解雇予告期間は30日ですが、予告期間が足りない場合の対応は？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/kaiko/q3.html"
+  },
+  {
+   "name": "厚生労働省「解雇予告の期間＆手当の計算方法と支払時期を教えてください。」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/kaiko/q4.html"
+  },
+  {
+   "name": "厚生労働省「会社から解雇予告を受けました。解雇理由の証明書を請求できますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/kaiko/q5.html"
+  },
+  {
+   "name": "厚生労働省「退職勧奨後、離職票に自己都合退職と記載されました。対処法は？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/kaiko/q6.html"
+  },
+  {
+   "name": "厚生労働省「定年後の継続雇用で理由なく契約更新を拒否されました。対応策は？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/kaiko/q7.html"
+  },
+  {
+   "name": "厚生労働省「うつ病から復職。会社に拒否されました。どうしたらよいでしょう？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/kaiko/q8.html"
+  },
+  {
+   "name": "厚生労働省「私生活における事故を理由とする解雇は許されるのでしょうか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/kaiko/q10.html"
+  },
+  {
+   "name": "厚生労働省「会社のお金を使い込みました。自主申告でも解雇されますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/kaiko/q11.html"
+  },
+  {
+   "name": "厚生労働省「自己都合の退職の際、退職勤務証明書を請求できますか？方法は？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/kaiko/q9.html"
+  },
+  {
+   "name": "厚生労働省「給料のことで就業規則を見たいのですが。」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/syuugyoukisoku/q1.html"
+  },
+  {
+   "name": "厚生労働省「就業規則を作成・変更する場合、非正規雇用の人の意見反映は？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/syuugyoukisoku/q2.html"
+  },
+  {
+   "name": "厚生労働省「就業規則に、労基法の制裁規定に反する減給制裁規定があります。有効ですか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/syuugyoukisoku/q3.html"
+  },
+  {
+   "name": "厚生労働省「就業規則で、記載が必須な事項はありますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/syuugyoukisoku/q4.html"
+  },
+  {
+   "name": "厚生労働省「有期雇用契約から無期雇用契約へ転換する制度について教えてください。」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/parttime/q3.html"
+  },
+  {
+   "name": "厚生労働省「派遣労働者の賃金が不平等に感じますが、法律の規制はありますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/parttime/q4.html"
+  },
+  {
+   "name": "厚生労働省「社内預金として、給与から勝手に控除されています。許されますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/sonota/q1.html"
+  },
+  {
+   "name": "厚生労働省「社内預金の利率の下限は決まっていますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/sonota/q15.html"
+  },
+  {
+   "name": "厚生労働省「パワハラ、セクハラ、マタハラなど、どこに相談したらよいですか？対処法は？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/sonota/q3.html"
+  },
+  {
+   "name": "厚生労働省「働き方改革関連法改正で「労働安全衛生法」が改正。具体的な改正内容は？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/sonota/q4.html"
+  },
+  {
+   "name": "厚生労働省「働き方改革関連法改正で「労働時間設定法」が改正。具体的な改正内容は？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/sonota/q5.html"
+  },
+  {
+   "name": "厚生労働省「アルバイト中、自転車で配達の途中に事故で骨折。労災は適用されますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/sonota/q7.html"
+  },
+  {
+   "name": "厚生労働省「アルバイト先に向かう途中の転倒。労災は適用されますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/sonota/q10.html"
+  },
+  {
+   "name": "厚生労働省「妊産婦について、労基法にはどのような保護規定がありますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/sonota/q14.html"
+  },
+  {
+   "name": "厚生労働省「テレワークの場合、労働時間管理や残業代はどうなりますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/sonota/q8.html"
+  },
+  {
+   "name": "厚生労働省「テレワーク経費について、会社と個人で負担の線引きは？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/sonota/q9.html"
+  },
+  {
+   "name": "厚生労働省「兼業・副業の労災保険。労災にあった場合の給付はどうなる？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/sonota/q11.html"
+  },
+  {
+   "name": "厚生労働省「兼業時の総労働時間について、法規制はありますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/sonota/q12.html"
+  },
+  {
+   "name": "厚生労働省「働き方改革に伴う大企業や親会社からのしわ寄せへの規制はありますか？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/sonota/q13.html"
+  },
+  {
+   "name": "厚生労働省「健康診断やストレスチェックの情報管理は大丈夫？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/sonota/q17.html"
+  },
+  {
+   "name": "厚生労働省「「治療と仕事の両立支援」が事業主の努力義務に。どんな支援？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/qa/roudousya/sonota/q20.html"
+  },
+  {
+   "name": "厚生労働省「年次有給休暇」",
+   "url": "https://www.check-roudou.mhlw.go.jp/study/roudousya_yukyu.html"
+  },
+  {
+   "name": "厚生労働省「フレックスタイム制：多様で柔軟な働き方」",
+   "url": "https://www.check-roudou.mhlw.go.jp/study/roudousya_tayou_flex.html"
+  },
+  {
+   "name": "厚生労働省「副業・兼業と労働条件」",
+   "url": "https://www.check-roudou.mhlw.go.jp/study/roudousya_fukugyoutokengyou.html"
+  },
+  {
+   "name": "厚生労働省「テレワーク」",
+   "url": "https://www.check-roudou.mhlw.go.jp/study/roudousya_telework.html"
+  },
+  {
+   "name": "厚生労働省「フリーランスとして安心して働ける環境を、整備するためのガイドライン」",
+   "url": "https://www.check-roudou.mhlw.go.jp/study/roudousya_freelance.html"
+  },
+  {
+   "name": "厚生労働省「労働条件の明示」",
+   "url": "https://www.check-roudou.mhlw.go.jp/study/roudousya_roudoujouken.html"
+  },
+  {
+   "name": "厚生労働省「労働災害」",
+   "url": "https://www.check-roudou.mhlw.go.jp/study/roudousya_roudousaigai.html"
+  },
+  {
+   "name": "厚生労働省「働き方改革って、な～に？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/study/roudousya_hatarakikatakaikaku.html"
+  },
+  {
+   "name": "厚生労働省「女性活躍推進って何のこと？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/study/roudousya_joseisuishin.html"
+  },
+  {
+   "name": "厚生労働省「退職、解雇、雇止めなど」",
+   "url": "https://www.check-roudou.mhlw.go.jp/study/roudousya_taisyoku.html"
+  },
+  {
+   "name": "厚生労働省「ハラスメント」",
+   "url": "https://www.check-roudou.mhlw.go.jp/study/roudousya_harassment.html"
+  },
+  {
+   "name": "厚生労働省「時間外・休日労働と割増賃金」",
+   "url": "https://www.check-roudou.mhlw.go.jp/study/roudousya_jikangai.html"
+  },
+  {
+   "name": "厚生労働省「アルバイト先でのトラブル」",
+   "url": "https://www.check-roudou.mhlw.go.jp/study/roudousya_parttime.html"
+  },
+  {
+   "name": "厚生労働省「過重労働の防止」",
+   "url": "https://www.check-roudou.mhlw.go.jp/study/roudousya_kajuroudou.html"
+  },
+  {
+   "name": "厚生労働省「ストレスチェックって　な～に？」",
+   "url": "https://www.check-roudou.mhlw.go.jp/study/roudousya_stresscheck.html"
+  },
+  {
+   "name": "厚生労働省「専門業務型裁量労働制とは：多様で柔軟な働き方」",
+   "url": "https://www.check-roudou.mhlw.go.jp/study/roudousya_tayou_senmon.html"
+  },
+  {
+   "name": "厚生労働省「企画業務型裁量労働制：多様で柔軟な働き方」",
+   "url": "https://www.check-roudou.mhlw.go.jp/study/roudousya_tayou_kikaku.html"
+  }
+ ]
+}

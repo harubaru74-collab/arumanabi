@@ -4,7 +4,7 @@ const SHELL = 'shell-v1';
 const FONTS = 'fonts-v1';
 const FILES = ['./', 'css/app.css', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png',
   'js/app.js', 'js/parse.js', 'js/tone.js', 'js/paginate.js', 'js/store.js', 'js/source.js',
-  'data/english.json', 'data/sharoshi.json', 'data/fitness.json'];
+  'data/english.json', 'data/sharoshi.json', 'data/fitness.json', 'data/ai.json'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

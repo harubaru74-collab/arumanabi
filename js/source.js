@@ -4,14 +4,14 @@ import { parseMarkdown, rawUrl, fingerprint, isDuplicate, hash } from './parse.j
 
 export const ARCHIVE_FROM = '2026-06-01'; // これより前の原稿には遡らない
 const KEEP = 3000;
-const PACKS = ['english', 'sharoshi', 'fitness'];
+export const PACKS = ['english', 'sharoshi', 'ai', 'fitness'];
 
 export const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date());
 export const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 
 let cards = new Map();   // 端末にある全カード
 let prints = new Map();  // 重複判定の指紋
-const packs = {};
+let packs = {}, packsDay;
 
 export async function init(savedCards) {
   for (const c of await db.all('cards')) cards.set(c.id, c);
@@ -77,6 +77,7 @@ export async function fetchArchive(kind, days, want = () => true) {
 }
 
 async function loadPack(name) {
+  if (packsDay !== today()) { packs = {}; packsDay = today(); } // カードは毎日増えるので、日付が変わったら読み直す
   if (!packs[name]) {
     const r = await fetch(`data/${name}.json`);
     if (!r.ok) throw new Error('pack ' + r.status);
@@ -122,7 +123,7 @@ export async function deal(name, n) {
 }
 export async function dealAll(counts) {
   const out = [];
-  for (const p of PACKS) out.push(...await deal(p, counts[p]));
+  for (const p of PACKS) out.push(...await deal(p, counts[p] || 0));
   return out;
 }
 

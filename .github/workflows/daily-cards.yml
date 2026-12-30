@@ -1,0 +1,49 @@
+name: 毎日のカード作り
+
+# Geminiに英語・社労士・AI・フィットネスのカードを書いてもらい、確認に合格したものだけを公開する。
+# 必要なもの: リポジトリのSecretsに GEMINI_API_KEY（無いときは何もしない）
+
+on:
+  schedule:
+    # GitHubの定時実行は遅れやすいので2回。2回目は、1回目に足りなかった分だけを作る。
+    - cron: "17 14 * * *"  # 23:17 JST（たいてい日付が変わってから動く）
+    - cron: "47 18 * * *"  # 3:47 JST
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: daily-cards
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: カードを作る
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+        run: node tools/make-cards.mjs
+      - name: 確認する
+        run: npm test
+      - name: 公開する
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data tools/progress.json
+          if git diff --cached --quiet; then echo "足すカードなし"; exit 0; fi
+          git commit -m "カードを足す $(TZ=Asia/Tokyo date +%Y-%m-%d)"
+          git pull --rebase origin main
+          git push origin main
+          # 自動のpushではPagesが動かないことがあるので、公開をお願いする
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "Pagesの更新は自動にまかせる"
