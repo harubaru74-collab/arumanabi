@@ -172,6 +172,13 @@ const PHONES = [['iPhone SE', 375, 667, 20, 0], ['iPhone 13 mini', 375, 812, 50,
   ok((await sc()).n === 0, '動く背景をオフにできる');
   await fun.page.reload(); await fun.page.waitForFunction(() => window.__app?.views.feed.pages.length > 0);
   ok((await sc()).n === 0 && /🐾 1\//.test(await fun.page.textContent('#btn-zoo')), '開き直しても、設定と図鑑が残る');
+  // アプリの更新：裏から戻ったとき、中身が新しければ自動で読み込み直す
+  const back = async (min) => { await fun.ctx.clock.setFixedTime(new Date(Date.parse('2026-12-30T10:00:00+09:00') + min * 60e3)); await fun.page.evaluate(() => { window.__same = true; document.dispatchEvent(new Event('visibilitychange')); }); await fun.page.waitForTimeout(1500); };
+  await fun.page.waitForTimeout(4500); await back(6);
+  ok(await fun.page.evaluate(() => window.__same === true), '変わっていなければ、読み込み直さない');
+  await fun.ctx.route('**/js/lucky.js', (r) => r.fulfill({ body: fs.readFileSync(path.join(ROOT, 'js/lucky.js')) + '\n// new', contentType: 'text/javascript' }));
+  await back(12); await fun.page.waitForFunction(() => window.__app?.views.feed.pages.length > 0);
+  ok(await fun.page.evaluate(() => !window.__same), '新しくなっていたら、自動で読み込み直す');
   ok(!fun.page.errors.length, 'エラーなし', fun.page.errors);
   await fun.ctx.close();
 
