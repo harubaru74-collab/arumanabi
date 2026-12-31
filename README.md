@@ -37,6 +37,8 @@ python3 -m http.server 8080
 
 ## 毎日のカード作り
 
+`GEMINI_API_KEY` を入れ替えたら、Actionsの「キーの確認」を手動で動かすと、使えるかがわかる。
+
 GitHub Actions（`.github/workflows/daily-cards.yml`）が毎晩 `tools/make-cards.mjs` を動かし、Geminiに書いてもらう。
 目安は1日に英語20、社労士10、AI8、フィットネス1。確認に落ちたカードは捨てるので、少ない日もある。
 
