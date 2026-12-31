@@ -5,6 +5,12 @@
    "sharoshi": 10,
    "ai": 8,
    "fitness": 1
+  },
+  "2027-01-01": {
+   "sharoshi": 7,
+   "english": 20,
+   "ai": 8,
+   "fitness": 1
   }
  },
  "used": [
@@ -16,6 +22,11 @@
   "https://www.nenkin.go.jp/shinsei/jukyu/rourei/20140421-23.html",
   "https://laws.e-gov.go.jp/law/322AC0000000050#Mp-At_23",
   "https://www.nenkin.go.jp/shinsei/jukyu/izoku/20140421-02.html",
-  "https://laws.e-gov.go.jp/law/403AC0000000076#Mp-At_11"
+  "https://laws.e-gov.go.jp/law/403AC0000000076#Mp-At_11",
+  "https://www.nenkin.go.jp/shinsei/kounen/tekiyo/menjo/20140626-01.html",
+  "https://laws.e-gov.go.jp/law/349AC0000000116#Mp-At_6",
+  "https://www.nenkin.go.jp/shinsei/jukyu/izoku/20140421-09.html",
+  "https://laws.e-gov.go.jp/law/409AC0000000123#Mp-At_113",
+  "https://www.check-roudou.mhlw.go.jp/qa/roudousya/yukyu/q3.html"
  ]
 }
