@@ -83,6 +83,7 @@ const feeds = () => {
           if (b.right > innerWidth + 1) bad.push(`右にはみ出す ${id}`);
           if (parseFloat(getComputedStyle(e).fontSize) < 18.5 && e.matches('.body p')) small.push(id);
         }
+        const ag = flow.querySelector('.again'); if (ag && (ag.scrollHeight > ag.clientHeight + 1 || ag.textContent !== pg.card.title)) bad.push(`見出しが切れる ${id}`);
         const ps = pg.page.items, end = ps.at(-1);
         if (end?.h) orphan.push(id);
         if (end?.p?.endsWith('、')) comma.push(id);
@@ -157,6 +158,30 @@ const feeds = () => {
   await page.click('#tab-news'); await page.waitForFunction(() => __app.views.news.pages.length > 0);
   ok(!(await page.evaluate((id) => __app.views.news.cards.some((c) => c.id === id), top)), '見たニュースは、開き直すと出てこない');
 
+  // 横スワイプ
+  await page.click('#tab-feed');
+  const cdp = await ctx.newCDPSession(page), touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  const swipe = async (x1, y1, x2, y2, hold, shot) => {
+    await touch('touchStart', x1, y1);
+    for (let i = 1; i <= 8; i++) { await touch('touchMove', x1 + (x2 - x1) * i / 8, y1 + (y2 - y1) * i / 8); await page.waitForTimeout(12); }
+    if (hold) await page.waitForTimeout(hold);
+    if (shot && SHOT) await page.screenshot({ path: `${SHOT}/${shot}.png` });
+    if (hold) await touch('touchMove', x2 + 1, y2);
+    await touch('touchEnd'); await page.waitForTimeout(700);
+  };
+  const tab = () => page.evaluate(() => ({ tab: document.querySelector('[role=tab][aria-selected=true]').id.slice(4), at: __app.at, peek: document.querySelectorAll('.peek').length, slide: getComputedStyle(document.getElementById('feed')).translate, scenes: document.querySelectorAll('.scene').length }));
+  const clean = (t) => t.peek === 0 && /^(none|0px)/.test(t.slide) && t.scenes <= 1;
+  const s0 = await tab();
+  await swipe(320, 400, 60, 410, 0); const s1 = await tab();
+  ok(s1.tab === 'news' && clean(s1), '左へスワイプすると、ニュースへ', JSON.stringify(s1));
+  await swipe(60, 400, 320, 410, 0); const s2 = await tab();
+  ok(s2.tab === 'feed' && s2.at === s0.at && clean(s2), '右へスワイプすると、フィードのもとの場所へ', JSON.stringify([s0, s2]));
+  await swipe(300, 400, 240, 402, 200, 'slide'); const s3 = await tab();
+  ok(s3.tab === 'feed' && clean(s3), '少しだけ動かして止めると、もとに戻る', JSON.stringify(s3));
+  await swipe(60, 400, 300, 400, 0); ok((await tab()).tab === 'feed' && clean(await tab()), '左はしでは、行き止まり');
+  await swipe(200, 720, 170, 120, 0); await page.waitForTimeout(500); const s4 = await tab();
+  ok(s4.tab === 'feed' && s4.at === s0.at + 1, '縦スワイプは、今までどおり', JSON.stringify([s0, s4]));
+
   await page.click('#tab-saved'); await page.waitForTimeout(200);
   ok((await page.evaluate(() => __app.views.saved.cards.length)) === 1 && !(await page.isVisible('#btn-more')), '保存済みビューに集まり、「もっと」は隠れる');
   await page.click('#btn-import'); await page.fill('#paste', '短い'); await page.click('#btn-paste');
@@ -168,7 +193,7 @@ const feeds = () => {
   const dl = page.waitForEvent('download'); await page.click('#btn-import'); await page.click('#btn-export');
   const file = await (await dl).path(); const data = JSON.parse(fs.readFileSync(file));
   ok(data.saved.length === 1, 'バックアップを書き出せる');
-  const bk = path.join(require('os').tmpdir(), 'bk.json'); data.saved.push({ id: 'x1', at: '2026-01-01', card: { id: 'x1', category: 'news', title: '<b>復元</b>', summary: 's', detail: 'd', date: '2026-01-01', sourceUrl: 'javascript:alert(1)', sourceName: 'x' } }); fs.writeFileSync(bk, JSON.stringify(data));
+  const bk = path.join(require('os').tmpdir(), `bk-${process.pid}.json`); data.saved.push({ id: 'x1', at: '2026-01-01', card: { id: 'x1', category: 'news', title: '<b>復元</b>', summary: 's', detail: 'd', date: '2026-01-01', sourceUrl: 'javascript:alert(1)', sourceName: 'x' } }); fs.writeFileSync(bk, JSON.stringify(data));
   await page.setInputFiles('#file', bk); await page.waitForTimeout(300);
   ok((await page.evaluate(() => __app.saved.size)) === 2, 'バックアップを読み込める');
   await page.click('#tab-saved'); await page.waitForTimeout(100); await page.evaluate(() => __app.go(__app.views.saved.pages.length - 1));
@@ -206,16 +231,21 @@ const feeds = () => {
   ok(new Set(names).size === 10 && names.length === 10, '背景は今の画面に1つだけ。カードごとに変わり、10枚は重ならない', names);
   const pix = () => fun.page.evaluate(() => { const c = document.querySelector('.scene'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 41) h = (h * 31 + d[i]) | 0; return h; });
   const p1 = await pix(); await fun.page.waitForTimeout(400); ok(p1 !== await pix(), '背景が動いている');
-  await fun.page.evaluate(async () => { const l = await import('./js/lucky.js'); for (let i = 0; i < 3; i++) await l.turn(() => 0); });
-  ok(await fun.page.isVisible('#meet') && /🐾 1\/24/.test(await fun.page.textContent('#btn-zoo')), 'おさんぽ仲間に会えて、数が増える');
+  await fun.page.evaluate(async () => { const l = await import('./js/lucky.js'); for (let i = 0; i < 3; i++) l.turn(() => 0); });
+  const wk = () => fun.page.evaluate(() => { const w = document.querySelector('.walker'); return w && { now: !!w.closest('.now'), behind: !!(w.compareDocumentPosition(w.parentNode.querySelector('.content')) & 4), n: document.querySelectorAll('.walker').length, x: w.getBoundingClientRect().left }; });
+  const w1 = await wk(); await fun.page.waitForTimeout(2500); const w2 = await wk();
+  ok(w1?.now && w1.behind && w2.x < w1.x && /🐾 1\/24/.test(await fun.page.textContent('#btn-zoo')), 'おさんぽ仲間は文字の後ろを歩き、数が増える', JSON.stringify([w1, w2]));
   if (SHOT) await fun.page.screenshot({ path: `${SHOT}/meet.png` });
-  await fun.page.waitForTimeout(2800); ok(!(await fun.page.isVisible('#meet')), 'ごほうびは自動で消える');
+  await fun.page.evaluate(() => __app.go(__app.at + 1)); const w3 = await wk();
+  ok(w3?.now && w3.n === 1 && w3.x < w2.x + 5, 'めくっても、続きから歩く', JSON.stringify(w3));
+  await fun.page.waitForTimeout(6800); ok(!(await wk()), '歩き終わると、いなくなる');
   await fun.page.click('#btn-zoo'); ok((await fun.page.locator('#zoo-list > div').count()) === 24 && (await fun.page.locator('#zoo-list .yet').count()) === 23, '図鑑が開く');
   if (SHOT) await fun.page.screenshot({ path: `${SHOT}/zoo.png` });
   await fun.page.click('#zoo .close'); await fun.page.click('#btn-import'); await fun.page.click('#btn-scene');
   ok((await sc()).n === 0, '動く背景をオフにできる');
+  await fun.page.waitForFunction(async () => (await (await import('./js/store.js')).get('scenes')) === false);
   await fun.page.reload(); await fun.page.waitForFunction(() => window.__app?.views.feed.pages.length > 0);
-  ok((await sc()).n === 0 && /🐾 1\//.test(await fun.page.textContent('#btn-zoo')), '開き直しても、設定と図鑑が残る');
+  ok((await sc()).n === 0 && /🐾 1\//.test(await fun.page.textContent('#btn-zoo')), '開き直しても、設定と図鑑が残る', JSON.stringify([await sc(), await fun.page.textContent('#btn-zoo')]));
   // アプリの更新：裏から戻ったとき、中身が新しければ自動で読み込み直す
   const back = async (min) => { await fun.ctx.clock.setFixedTime(new Date(Date.parse('2026-12-30T10:00:00+09:00') + min * 60e3)); await fun.page.evaluate(() => { window.__same = true; document.dispatchEvent(new Event('visibilitychange')); }); await fun.page.waitForTimeout(1500); };
   await fun.page.waitForTimeout(4500); await back(6);

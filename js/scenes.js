@@ -122,19 +122,37 @@ function stop() { cancelAnimationFrame(raf); raf = 0; }
 function run() { stop(); if (draw && cv.isConnected && !document.hidden && !calm.matches) raf = requestAnimationFrame(frame); }
 document.addEventListener('visibilitychange', run);
 
+const pick = () => { if (!bag.length) bag = NAMES.filter((n) => n !== name).sort(() => R() - 0.5); return bag.pop(); };
+function prepare(c, w, h) {
+  const d = Math.min(devicePixelRatio || 1, 1.5);
+  c.width = w * d; c.height = h * d;
+  const x = c.getContext('2d'); x.scale(d, d);
+  return x;
+}
+/** 横スワイプで見えてくるとなりのページに、止まった景色を置く。めくり終わると、show がそのまま動かす */
+let near = null;
+export function peek(el, key, w, h) {
+  if (!on) return;
+  const size = `${w}x${h}`;
+  if (near?.key !== key || near.size !== size) { const n = pick(); near = { key, size, name: n, draw: SCENES[n](w, h) }; }
+  const c = document.createElement('canvas');
+  c.className = 'scene'; near.draw(prepare(c, w, h), 4);
+  el.prepend(c);
+}
+
 /** 今のページの後ろに景色を置く。同じカードの続きページでは、同じ景色のまま */
-export function show(el, key) {
+export function show(el, key, quiet) {
   if (!on || !el) { stop(); cv.remove(); draw = null; card = null; return; }
   const w = el.clientWidth, h = el.clientHeight, size = `${w}x${h}`;
   if (card !== key || cv.dataset.size !== size) {
     // 全部の景色をひと回りするまで、同じ景色は出さない
-    if (card !== key || !name) { if (!bag.length) bag = NAMES.filter((n) => n !== name).sort(() => R() - 0.5); name = bag.pop(); }
-    const d = Math.min(devicePixelRatio || 1, 1.5);
-    cv.width = w * d; cv.height = h * d; cv.dataset.size = size; cv.dataset.scene = name;
-    ctx = cv.getContext('2d'); ctx.scale(d, d);
-    draw = SCENES[name](w, h); t0 = performance.now() - 4000; card = key;
+    const seen = near?.key === key && near.size === size ? near : null;
+    if (seen) name = seen.name; else if (card !== key || !name) name = pick();
+    near = null;
+    ctx = prepare(cv, w, h); cv.dataset.size = size; cv.dataset.scene = name;
+    draw = seen?.draw || SCENES[name](w, h); t0 = performance.now() - 4000; card = key;
   }
-  if (cv.parentNode !== el) { cv.classList.remove('in'); el.prepend(cv); void cv.offsetWidth; cv.classList.add('in'); }
+  if (cv.parentNode !== el) { el.classList.toggle('quiet', !!quiet); cv.classList.remove('in'); el.prepend(cv); void cv.offsetWidth; cv.classList.add('in'); }
   draw(ctx, (performance.now() - t0) / 1000);
   run();
 }

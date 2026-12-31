@@ -134,14 +134,15 @@ function safeUrl(u) { try { const x = new URL(u); return /^https?:$/.test(x.prot
 function setCurrent(i) {
   i = Math.max(0, Math.min(i, cur.pages.length));
   if (i === cur.at) return;
-  cur.pages[cur.at]?.el?.classList.remove('now');
+  for (const e of feedEl.querySelectorAll('.now')) e.classList.remove('now');
   cur.at = i;
   for (let k = i - 2; k <= i + 3; k++) fill(cur.pages[k]);
   // 遠いページの中身は捨てて軽くする
   for (const k of [i - 8, i - 7, i - 6, i + 7, i + 8, i + 9]) { const e = cur.pages[k]?.el; if (e) e.textContent = ''; }
   const pg = cur.pages[i], total = cur.pages.length;
   pg?.el.classList.add('now');
-  scenes.show(pg?.el, pg && baseId(pg.card));
+  scenes.show(pg?.el, pg && baseId(pg.card), slid);
+  lucky.follow(pg?.el);
 
   $('bar').style.width = total ? Math.min(100, ((i + 1) / total) * 100) + '%' : '0';
   $('rail').hidden = !pg;
@@ -185,7 +186,8 @@ async function markRead(pg) {
     seen.add(key);
     stats.days[t] = (stats.days[t] || 0) + 1;
     stats.best = Math.max(stats.best, cur.combo);
-    lucky.turn();
+    const met = lucky.turn();
+    if (met) notify(met);
   }
   const jobs = [db.set('read', read), db.set('stats', stats)];
   if (view === 'feed') jobs.push(db.set('pos', { date: t, id: pg.card.id, n: pg.n }));
@@ -361,6 +363,7 @@ function more() {
 }
 
 // ---- 画面の切り替え ---------------------------------------------------
+const savedCards = () => [...saved.values()].sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 200).map((s) => s.card);
 function switchView(v) {
   if (v === view) { toTop(); return; }
   view = v; cur = views[v];
@@ -368,10 +371,77 @@ function switchView(v) {
   $('tab-news').setAttribute('aria-selected', v === 'news');
   $('tab-saved').setAttribute('aria-selected', v === 'saved');
   if (v === 'saved') {
-    cur.cards = [...saved.values()].sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 200).map((s) => s.card);
+    cur.cards = savedCards();
     rebuild(0);
   } else rebuild(Math.max(0, cur.at));
   if (v === 'news') loadNews();
+}
+
+// ---- 横スワイプでタブを切り替える -------------------------------------
+const TABS = ['feed', 'news', 'saved'];
+let slid = false; // 横スワイプで切り替えた直後は、出てくる演出を重ねない
+/** となりのタブで今見るはずのページを、1枚だけ先に作る */
+function neighbor(v) {
+  const t = views[v];
+  if (v === 'saved') { t.cards = savedCards(); t.pages = t.cards.length ? pagesOf(t.cards[0]) : []; t.at = 0; }
+  const pg = t.pages[Math.max(0, t.at)];
+  let s;
+  if (pg) { s = section(pg); fill(pg); scenes.peek(s, baseId(pg.card), feedEl.clientWidth, feedEl.clientHeight); }
+  else if (v === 'news' && !t.cards.length) s = stateSection('⏳', 'ニュースを準備中だよ', 'ちょっとだけ待っててね');
+  else { const keep = [view, cur]; view = v; cur = t; s = tailSection(); [view, cur] = keep; }
+  s.classList.add('quiet');
+  const box = Object.assign(document.createElement('div'), { className: 'feed peek' });
+  box.setAttribute('aria-hidden', 'true');
+  box.append(s);
+  return box;
+}
+function setupSlide() {
+  const root = document.documentElement;
+  let d = null, busy = false;
+  const move = (x) => root.style.setProperty('--slide', `${x}px`);
+  const place = (dir) => {
+    if (d.dir === dir) return;
+    d.dir = dir; d.box?.remove(); d.box = null;
+    d.to = TABS[TABS.indexOf(view) + dir];
+    if (d.to) { d.box = neighbor(d.to); d.box.style.left = `${dir * 100}%`; d.box.style.right = `${-dir * 100}%`; feedEl.after(d.box); }
+  };
+  function settle(done) {
+    const { box, to, dir } = d;
+    d = null; busy = true;
+    root.classList.add('settle');
+    move(done ? -dir * feedEl.clientWidth : 0);
+    setTimeout(() => {
+      root.classList.remove('settle');
+      if (done) { slid = true; try { switchView(to); } finally { slid = false; } }
+      move(0); box?.remove(); root.classList.remove('sliding');
+      busy = false;
+    }, 240);
+  }
+  feedEl.addEventListener('pointerdown', (e) => { if (!busy && !d && e.isPrimary && e.button === 0) d = { id: e.pointerId, x: e.clientX, y: e.clientY, at: feedEl.scrollTop, trail: [] }; });
+  feedEl.addEventListener('pointermove', (e) => {
+    if (!d || e.pointerId !== d.id) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.on) {
+      if (Math.hypot(dx, dy) < 12) return;
+      // ななめや縦の動き、カードが縦に動いている間は、縦スワイプにまかせる
+      if (Math.abs(dx) < Math.abs(dy) * 1.3 || Math.abs(feedEl.scrollTop - d.at) > 4) { d = null; return; }
+      d.on = true; root.classList.add('sliding');
+      try { feedEl.setPointerCapture(d.id); } catch { /* 指がもう離れている */ }
+    }
+    d.trail = [...d.trail.filter((p) => e.timeStamp - p.t < 100), { t: e.timeStamp, x: dx }];
+    place(dx < 0 ? 1 : -1);
+    d.dx = dx;
+    move(d.to ? dx : dx * 0.2); // 行き止まりは、少しだけ動いて戻る
+  });
+  feedEl.addEventListener('pointerup', (e) => {
+    if (!d || e.pointerId !== d.id) return;
+    if (!d.on) { d = null; return; }
+    const a = d.trail[0], speed = a && e.timeStamp > a.t ? (d.dx - a.x) / (e.timeStamp - a.t) : 0;
+    const flick = Math.abs(speed) > 0.35 && Math.sign(speed) === Math.sign(d.dx) && Math.abs(d.dx) > 24;
+    const back = Math.abs(speed) > 0.35 && Math.sign(speed) !== Math.sign(d.dx);
+    settle(!!d.to && !back && (flick || Math.abs(d.dx) > feedEl.clientWidth * 0.35));
+  });
+  feedEl.addEventListener('pointercancel', () => { if (d?.on) settle(false); d = null; });
 }
 
 // ---- 取り込みとバックアップ -------------------------------------------
@@ -445,7 +515,14 @@ function setupSheet() {
 }
 
 // ---- 操作 -------------------------------------------------------------
+/** iPhoneのホーム画面から開くと、画面の下に使われないすき間が残ることがある。背景をそこまで伸ばす */
+function fillGap() {
+  const gap = navigator.standalone && innerHeight > innerWidth ? screen.height - document.documentElement.clientHeight : 0;
+  document.documentElement.style.setProperty('--gap', `${gap > 0 && gap < 80 ? gap : 0}px`);
+}
 function setupInput() {
+  fillGap(); addEventListener('resize', fillGap);
+  setupSlide();
   let ticking = false;
   feedEl.addEventListener('scroll', () => {
     if (ticking) return;
@@ -472,8 +549,10 @@ function setupInput() {
   $('tab-saved').onclick = () => switchView('saved');
   $('next').onclick = () => feedEl.scrollTo({ top: (cur.at + 1) * feedEl.clientHeight, behavior: 'smooth' });
   document.addEventListener('keydown', (e) => {
-    if (document.querySelector('dialog[open]') || !['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+    if (document.querySelector('dialog[open]') || !/^Arrow/.test(e.key)) return;
     e.preventDefault();
+    const side = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (side) { const v = TABS[TABS.indexOf(view) + side]; if (v) switchView(v); return; }
     feedEl.scrollTo({ top: (cur.at + (e.key === 'ArrowDown' ? 1 : -1)) * feedEl.clientHeight, behavior: 'smooth' });
   });
 
