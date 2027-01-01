@@ -11,6 +11,12 @@
    "english": 20,
    "ai": 8,
    "fitness": 1
+  },
+  "2027-01-02": {
+   "sharoshi": 10,
+   "english": 20,
+   "ai": 8,
+   "fitness": 1
   }
  },
  "used": [
@@ -28,6 +34,11 @@
   "https://www.nenkin.go.jp/shinsei/jukyu/izoku/20140421-09.html",
   "https://laws.e-gov.go.jp/law/409AC0000000123#Mp-At_113",
   "https://www.check-roudou.mhlw.go.jp/qa/roudousya/yukyu/q3.html",
-  "https://www.kyoukaikenpo.or.jp/benefit/high_cost_medical_expenses/002/"
+  "https://www.kyoukaikenpo.or.jp/benefit/high_cost_medical_expenses/002/",
+  "https://www.check-roudou.mhlw.go.jp/qa/roudousya/chingin/q9.html",
+  "https://laws.e-gov.go.jp/law/344AC0000000084#Mp-At_31",
+  "https://www.nenkin.go.jp/service/kounen/tekiyo/jigyosho/ninnitokuteitekiyo.html",
+  "https://laws.e-gov.go.jp/law/333AC0000000192#Mp-At_72",
+  "https://www.check-roudou.mhlw.go.jp/qa/roudousya/roudoujikan/q6.html"
  ]
 }
